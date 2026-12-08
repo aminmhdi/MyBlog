@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MyBlog.Application.Comments;
+using MyBlog.Application.Common;
 using MyBlog.Application.Users;
 using MyBlog.Domain.Entities;
 using MyBlog.Domain.Enums;
@@ -32,5 +33,21 @@ public class UserDataServiceTests
         Assert.False(await db.Comments.AnyAsync(c => c.Id == lonely));
         Assert.True((await db.Comments.SingleAsync(c => c.Id == withReply)).IsDeleted);
         Assert.False(await db.Comments.AnyAsync(c => c.UserId == leaver.Id));
+    }
+
+    [Fact]
+    public async Task DeleteUserData_AuthorOfPosts_ThrowsAndDeletesNothing()
+    {
+        using var db = TestDb.Create();
+        var (author, post) = await TestDb.SeedPostAsync(db); // the seeded user is the post's author
+        var comments = new CommentService(db);
+        await comments.AddAsync(post.Id, author.Id, "mine", null);
+        db.Ratings.Add(new Rating { PostId = post.Id, UserId = author.Id, Stars = 5 });
+        await db.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<ValidationException>(() => new UserDataService(db, comments).DeleteUserDataAsync(author.Id));
+
+        Assert.True(await db.Comments.AnyAsync(c => c.UserId == author.Id));
+        Assert.True(await db.Ratings.AnyAsync(r => r.UserId == author.Id));
     }
 }

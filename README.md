@@ -61,12 +61,16 @@ The Google button only appears once these are set.
 
 Schedule it with cron, e.g. `0 3 * * * cd /opt/myblog && ./scripts/backup.sh`. Copy `backups/` off the server too.
 
-**Restore** (stop `web` first):
+**Restore:**
 
 ```bash
+# 1. Images (web must be running for this step)
+docker compose -f docker-compose.yml exec -T web tar xzf - -C /app/uploads < backups/uploads-<date>.tgz
+# 2. Database (stop web so nothing writes during the restore)
+docker compose -f docker-compose.yml stop web
 docker compose -f docker-compose.yml cp backups/MyBlog-<date>.bak sqlserver:/var/opt/mssql/restore.bak
 docker compose -f docker-compose.yml exec sqlserver sh -c '/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -Q "RESTORE DATABASE MyBlog FROM DISK=N'"'"'/var/opt/mssql/restore.bak'"'"' WITH REPLACE"'
-docker compose -f docker-compose.yml exec -T web tar xzf - -C /app/uploads < backups/uploads-<date>.tgz
+docker compose -f docker-compose.yml start web
 ```
 
 ## Where things are

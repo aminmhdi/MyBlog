@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using MyBlog.Application;
@@ -18,6 +19,8 @@ builder.Services.AddInfrastructure(config);
 builder.Services.AddDefaultIdentity<User>(o => o.SignIn.RequireConfirmedAccount = true)
     .AddRoles<Role>()
     .AddEntityFrameworkStores<AppDbContext>();
+// Re-check sign-ins every minute so locking a user or changing their role applies quickly (default is 30 minutes).
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
 
 if (!string.IsNullOrEmpty(config["Authentication:Google:ClientId"]))
 {

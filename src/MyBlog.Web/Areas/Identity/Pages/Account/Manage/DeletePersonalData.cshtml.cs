@@ -1,3 +1,4 @@
+using MyBlog.Infrastructure.Persistence;
 using MyBlog.Application.Users;
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
@@ -18,6 +19,7 @@ namespace MyBlog.Web.Areas.Identity.Pages.Account.Manage
     {
         private readonly UserManager<User> _userManager;
         private readonly IUserDataService _userDataService;
+        private readonly AppDbContext _db;
         private readonly SignInManager<User> _signInManager;
         private readonly ILogger<DeletePersonalDataModel> _logger;
 
@@ -25,10 +27,12 @@ namespace MyBlog.Web.Areas.Identity.Pages.Account.Manage
             UserManager<User> userManager,
             SignInManager<User> signInManager,
             ILogger<DeletePersonalDataModel> logger,
-            IUserDataService userDataService)
+            IUserDataService userDataService,
+            AppDbContext db)
         {
             _userManager = userManager;
             _userDataService = userDataService;
+            _db = db;
             _signInManager = signInManager;
             _logger = logger;
         }
@@ -91,12 +95,25 @@ namespace MyBlog.Web.Areas.Identity.Pages.Account.Manage
                 }
             }
 
-            await _userDataService.DeleteUserDataAsync(user.Id);
-            var result = await _userManager.DeleteAsync(user);
             var userId = await _userManager.GetUserIdAsync(user);
-            if (!result.Succeeded)
+            // One transaction: either the user's content and the account both go, or nothing changes.
+            await using (var tx = await _db.Database.BeginTransactionAsync())
             {
-                throw new InvalidOperationException($"Unexpected error occurred deleting user.");
+                try
+                {
+                    await _userDataService.DeleteUserDataAsync(user.Id);
+                }
+                catch (MyBlog.Application.Common.ValidationException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                    return Page();
+                }
+                var result = await _userManager.DeleteAsync(user);
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException($"Unexpected error occurred deleting user.");
+                }
+                await tx.CommitAsync();
             }
 
             await _signInManager.SignOutAsync();

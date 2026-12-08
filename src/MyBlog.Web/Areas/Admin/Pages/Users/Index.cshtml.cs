@@ -43,7 +43,7 @@ public class IndexModel(UserManager<User> users) : PageModel
         if (user is null) return NotFound();
         await users.SetLockoutEnabledAsync(user, true);
         var result = await users.SetLockoutEndDateAsync(user, locked ? DateTimeOffset.MaxValue : null);
-        if (locked) await users.UpdateSecurityStampAsync(user); // signs the user out everywhere
+        if (locked) await users.UpdateSecurityStampAsync(user); // signs the user out within a minute (SecurityStampValidator interval)
         return Done(result, locked ? "User locked." : "User unlocked.");
     }
 
