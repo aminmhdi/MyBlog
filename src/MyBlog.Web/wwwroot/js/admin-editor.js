@@ -22,6 +22,8 @@
                 ],
                 handlers: { image: pickImage },
             },
+            // Pasted or dropped images go to the server too; Quill's default would embed data: URLs, which the sanitizer strips.
+            uploader: { handler: (range, files) => files.forEach((f, i) => uploadImage(f, range.index + i)) },
         },
     });
 
@@ -29,28 +31,35 @@
         const input = document.createElement('input');
         input.type = 'file';
         input.accept = 'image/jpeg,image/png,image/webp,image/gif';
-        input.onchange = async () => {
-            const file = input.files[0];
-            if (!file) return;
-            errorBox.textContent = '';
-            const body = new FormData();
-            body.append('file', file);
-            body.append('__RequestVerificationToken', token);
-            try {
-                const res = await fetch('/Admin/Uploads', { method: 'POST', body });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(data.error || 'Upload failed.');
-                const range = quill.getSelection(true);
-                quill.insertEmbed(range.index, 'image', data.url, 'user');
-                quill.setSelection(range.index + 1);
-            } catch (e) {
-                errorBox.textContent = e.message;
-            }
+        input.onchange = () => {
+            if (input.files[0]) uploadImage(input.files[0], quill.getSelection(true).index);
         };
         input.click();
     }
 
+    async function uploadImage(file, index) {
+        errorBox.textContent = '';
+        if (file.size > 5 * 1024 * 1024) {
+            errorBox.textContent = 'Image must be 5 MB or less.';
+            return;
+        }
+        const body = new FormData();
+        body.append('file', file);
+        body.append('__RequestVerificationToken', token);
+        try {
+            const res = await fetch('/Admin/Uploads', { method: 'POST', body });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Upload failed.');
+            quill.insertEmbed(index, 'image', data.url, 'user');
+            quill.setSelection(index + 1);
+        } catch (e) {
+            errorBox.textContent = e.message;
+        }
+    }
+
     form.addEventListener('submit', () => {
-        content.value = quill.getLength() > 1 ? quill.root.innerHTML : '';
+        // Semantic HTML gives real <ul>/<ol>/<pre>; Quill's internal markup (<ol><li data-list="bullet">) loses bullets when sanitized.
+        // Quill 2.0.3's getSemanticHTML turns every space into &nbsp;, which stops paragraphs wrapping.
+        content.value = quill.getLength() > 1 ? quill.getSemanticHTML().replaceAll('&nbsp;', ' ') : '';
     });
 })();
