@@ -12,29 +12,32 @@
     };
 }
 
-<article class="mx-auto" style="max-width: 760px">
-    <header class="mb-4">
-        <div class="small text-body-secondary mb-2">
-            <a class="link-secondary" asp-page="/Category" asp-route-slug="@p.CategorySlug">@p.CategoryName</a>
-            · <time datetime="@p.PublishedAt.ToString("o")">@p.PublishedAt.ToString("d MMM yyyy")</time>
-            · @p.AuthorName
+<article class="post-page">
+    <header>
+        <a class="post-category" asp-page="/Category" asp-route-slug="@p.CategorySlug">@p.CategoryName</a>
+        <h1>@p.Title</h1>
+        <div class="byline">
+            <img src="~/img/avatar.jpg" alt="" width="44" height="44" />
+            <div>
+                <strong>@p.AuthorName</strong>
+                <time datetime="@p.PublishedAt.ToString("o")">@p.PublishedAt.ToString("d MMMM yyyy")</time>
+                @if (p.AverageRating is { } avg)
+                {
+                    <span class="ms-2" aria-label="Average rating @avg.ToString("0.0") out of 5 from @p.RatingCount ratings">★ @avg.ToString("0.0") (@p.RatingCount)</span>
+                }
+            </div>
         </div>
-        <h1 class="display-6 fw-semibold">@p.Title</h1>
-        @if (p.AverageRating is { } avg)
-        {
-            <div class="text-body-secondary small">★ @avg.ToString("0.0") (@p.RatingCount @(p.RatingCount == 1 ? "rating" : "ratings"))</div>
-        }
     </header>
 
     @if (p.CoverImagePath is not null)
     {
-        <img src="@p.CoverImagePath" class="img-fluid rounded mb-4 w-100" alt="" />
+        <img src="@p.CoverImagePath" class="post-cover" alt="" />
     }
 
     @* Html is sanitized when the post is saved (HtmlContent.Sanitize). *@
     <div class="post-content mb-5">@Html.Raw(p.Html)</div>
 
-    <section id="reactions" class="border-top pt-4 mb-5">
+    <section id="reactions" class="surface mb-4">
         <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
             @foreach (var (type, icon) in emoji)
             {
@@ -67,7 +70,7 @@
         }
     </section>
 
-    <section id="comments">
+    <section id="comments" class="surface">
         <h2 class="h4 mb-3">Comments</h2>
 
         @if (signedIn)

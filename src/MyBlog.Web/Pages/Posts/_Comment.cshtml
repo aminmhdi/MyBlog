@@ -4,7 +4,7 @@
 }
 <div id="comment-@c.Id">
     <div class="small text-body-secondary mb-1">
-        @if (!c.IsDeleted) { <strong class="text-body">@c.AuthorName</strong> <text>·</text> }
+        @if (!c.IsDeleted) { <strong class="text-body me-2">@c.AuthorName</strong> }
         <time datetime="@c.CreatedAt.ToString("o")">@c.CreatedAt.ToString("d MMM yyyy HH:mm") UTC</time>
     </div>
     <p class="mb-1 @(c.IsDeleted ? "fst-italic text-body-secondary" : "")" style="white-space: pre-line">@c.Body</p>

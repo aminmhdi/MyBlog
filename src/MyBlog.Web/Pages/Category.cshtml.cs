@@ -8,7 +8,7 @@ namespace MyBlog.Web.Pages;
 
 public class CategoryModel(ICategoryService categories, IPostService posts) : PageModel
 {
-    [BindProperty(SupportsGet = true, Name = "page")] public int PageNumber { get; set; } = 1;
+    [BindProperty(SupportsGet = true, Name = "p")] public int PageNumber { get; set; } = 1;
     public CategoryDto Category { get; private set; } = null!;
     public PagedResult<PostSummaryDto> Posts { get; private set; } = null!;
 

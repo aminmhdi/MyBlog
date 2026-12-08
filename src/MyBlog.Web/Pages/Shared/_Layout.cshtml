@@ -8,7 +8,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MyBlog</title>
+    <title>@ViewData["Title"] - Amin Mohammadi</title>
+    <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     @if (ViewData["Description"] is string description)
     {
         <meta name="description" content="@description" />
@@ -19,10 +20,10 @@
     @await RenderSectionAsync("Head", required: false)
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-md bg-body border-bottom mb-4">
+    <header class="site-header mb-5">
+        <nav class="navbar navbar-expand-md py-2">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-page="/Index">MyBlog</a>
+                <a class="navbar-brand" asp-area="" asp-page="/Index"><img src="~/img/logo.gif" alt="Amin Mohammadi" width="170" height="43" /></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -56,7 +57,7 @@
         </nav>
     </header>
     <div class="container flex-grow-1">
-        <main role="main" class="pb-4">
+        <main role="main">
             @if (TempData["Error"] is string error)
             {
                 <div class="alert alert-danger" role="alert">@error</div>
@@ -69,9 +70,10 @@
         </main>
     </div>
 
-    <footer class="border-top py-3 text-body-secondary small">
-        <div class="container d-flex justify-content-between">
-            <span>&copy; @DateTime.UtcNow.Year MyBlog</span>
+    <footer class="site-footer py-4 mt-5 small">
+        <div class="container d-flex flex-wrap gap-3 justify-content-between align-items-center">
+            <a asp-area="" asp-page="/Index"><img src="~/img/logo.gif" alt="Amin Mohammadi, home" width="103" height="26" /></a>
+            <span>&copy; @DateTime.UtcNow.Year Amin Mohammadi</span>
             <a asp-area="" asp-page="/Privacy">Privacy</a>
         </div>
     </footer>

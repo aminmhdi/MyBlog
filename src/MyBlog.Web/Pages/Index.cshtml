@@ -1,10 +1,22 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Search) ? "Home" : $"Search: {Model.Search}";
+    var searching = !string.IsNullOrWhiteSpace(Model.Search);
+    ViewData["Title"] = searching ? $"Search: {Model.Search}" : "Home";
+    ViewData["FeatureFirst"] = !searching;
 }
-@if (!string.IsNullOrWhiteSpace(Model.Search))
+@if (searching)
 {
-    <h1 class="h3 mb-4">Results for “@Model.Search”</h1>
+    <h1 class="h3 mb-4">Posts matching “@Model.Search”</h1>
+}
+else if (Model.PageNumber <= 1)
+{
+    <section class="intro">
+        <img src="~/img/avatar.jpg" alt="Amin Mohammadi" width="128" height="128" />
+        <div>
+            <h1>Hi, I'm Amin.</h1>
+            <p>I studied Computer Engineering, specialising in software, and I design and build websites and information systems. This is my personal site: a place to introduce myself and share the things I've learned along the way that seemed worth passing on.</p>
+        </div>
+    </section>
 }
 <partial name="_PostList" model="Model.Posts" />
