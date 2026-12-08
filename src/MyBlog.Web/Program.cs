@@ -7,6 +7,7 @@ using MyBlog.Domain.Entities;
 using MyBlog.Infrastructure;
 using MyBlog.Infrastructure.Files;
 using MyBlog.Infrastructure.Persistence;
+using MyBlog.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
@@ -31,7 +32,8 @@ if (config["DataProtection:KeysPath"] is { Length: > 0 } keysPath)
     builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath)).SetApplicationName("MyBlog");
 
 builder.Services.AddAuthorizationBuilder().AddPolicy("AdminOnly", p => p.RequireRole(DbSeeder.AdminRole));
-builder.Services.AddRazorPages(o => o.Conventions.AuthorizeAreaFolder("Admin", "/", "AdminOnly"));
+builder.Services.AddRazorPages(o => o.Conventions.AuthorizeAreaFolder("Admin", "/", "AdminOnly"))
+    .AddMvcOptions(o => o.Filters.Add<VisitTrackingFilter>());
 
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
