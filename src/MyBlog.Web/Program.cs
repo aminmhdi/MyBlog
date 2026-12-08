@@ -1,29 +1,88 @@
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using MyBlog.Application;
+using MyBlog.Domain.Entities;
 using MyBlog.Infrastructure;
+using MyBlog.Infrastructure.Files;
+using MyBlog.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+var config = builder.Configuration;
 
-// Add services to the container.
-builder.Services.AddRazorPages();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(config);
+
+builder.Services.AddDefaultIdentity<User>(o => o.SignIn.RequireConfirmedAccount = true)
+    .AddRoles<Role>()
+    .AddEntityFrameworkStores<AppDbContext>();
+
+if (!string.IsNullOrEmpty(config["Authentication:Google:ClientId"]))
+{
+    builder.Services.AddAuthentication().AddGoogle(o =>
+    {
+        o.ClientId = config["Authentication:Google:ClientId"]!;
+        o.ClientSecret = config["Authentication:Google:ClientSecret"]!;
+    });
+}
+
+if (config["DataProtection:KeysPath"] is { Length: > 0 } keysPath)
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath)).SetApplicationName("MyBlog");
+
+builder.Services.AddAuthorizationBuilder().AddPolicy("AdminOnly", p => p.RequireRole(DbSeeder.AdminRole));
+builder.Services.AddRazorPages(o => o.Conventions.AuthorizeAreaFolder("Admin", "/", "AdminOnly"));
+
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear(); // the app is only reachable through the reverse proxy on the compose network
+    o.KnownProxies.Clear();
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+await InitializeDatabaseAsync(app);
+
+app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 
-app.UseRouting();
+var uploads = app.Services.GetRequiredService<LocalFileStorage>().Root;
+Directory.CreateDirectory(uploads);
+app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(uploads), RequestPath = "/uploads" });
 
+app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
+app.MapRazorPages().WithStaticAssets();
 
 app.Run();
+
+static async Task InitializeDatabaseAsync(WebApplication app)
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var log = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    for (var attempt = 1; ; attempt++)
+    {
+        try
+        {
+            await db.Database.MigrateAsync();
+            break;
+        }
+        catch (Exception ex) when (attempt < 10)
+        {
+            log.LogWarning(ex, "Database not ready (attempt {Attempt}/10), retrying in 5s", attempt);
+            await Task.Delay(TimeSpan.FromSeconds(5));
+        }
+    }
+    await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration["Seed:AdminEmail"], app.Configuration["Seed:AdminPassword"]);
+}
