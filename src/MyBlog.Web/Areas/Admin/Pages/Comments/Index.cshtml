@@ -1,0 +1,37 @@
+@page
+@model MyBlog.Web.Areas.Admin.Pages.Comments.IndexModel
+@{
+    ViewData["Title"] = "Comments";
+}
+<h1 class="h3 mb-3">Comments</h1>
+<form method="get" class="d-flex gap-2 mb-3" style="max-width: 480px">
+    <label for="post-filter" class="visually-hidden">Filter by post</label>
+    <select id="post-filter" name="PostId" asp-items="Model.PostOptions" class="form-select" onchange="this.form.submit()">
+        <option value="">All posts</option>
+    </select>
+</form>
+@if (Model.Comments.Count == 0)
+{
+    <p class="text-body-secondary">No comments.</p>
+}
+<div class="list-group">
+    @foreach (var c in Model.Comments)
+    {
+        <div class="list-group-item @(c.IsHidden ? "bg-body-tertiary" : "")">
+            <div class="d-flex justify-content-between small text-body-secondary mb-1">
+                <span><strong class="text-body">@c.AuthorName</strong> on <em>@c.PostTitle</em>@(c.IsReply ? " (reply)" : "") · @c.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</span>
+                @if (c.IsHidden) { <span class="badge text-bg-warning">Hidden</span> }
+            </div>
+            <p class="mb-2" style="white-space: pre-line">@c.Body</p>
+            <div class="d-flex gap-2">
+                <form method="post" asp-page-handler="Hide" asp-route-id="@c.Id" asp-route-PostId="@Model.PostId">
+                    <input type="hidden" name="hidden" value="@(c.IsHidden ? "false" : "true")" />
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">@(c.IsHidden ? "Unhide" : "Hide")</button>
+                </form>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@c.Id" asp-route-PostId="@Model.PostId" onsubmit="return confirm('Delete this comment?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

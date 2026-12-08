@@ -1,0 +1,35 @@
+@page
+@model MyBlog.Web.Areas.Admin.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = "Categories";
+}
+<h1 class="h3 mb-3">Categories</h1>
+<form method="post" asp-page-handler="Create" class="d-flex gap-2 mb-4" style="max-width: 480px">
+    <label for="new-name" class="visually-hidden">New category name</label>
+    <input id="new-name" name="name" class="form-control" maxlength="100" required placeholder="New category name" />
+    <button type="submit" class="btn btn-primary text-nowrap">Add</button>
+</form>
+<table class="table align-middle bg-body">
+    <thead><tr><th>Name</th><th>Slug</th><th>Published posts</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model.Categories)
+    {
+        <tr>
+            <td>
+                <form method="post" asp-page-handler="Rename" asp-route-id="@c.Id" class="d-flex gap-2">
+                    <label for="name-@c.Id" class="visually-hidden">Name</label>
+                    <input id="name-@c.Id" name="name" value="@c.Name" class="form-control form-control-sm" maxlength="100" required />
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Rename</button>
+                </form>
+            </td>
+            <td><code>@c.Slug</code></td>
+            <td>@c.PostCount</td>
+            <td class="text-end">
+                <form method="post" asp-page-handler="Delete" asp-route-id="@c.Id" onsubmit="return confirm('Delete @c.Name?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
