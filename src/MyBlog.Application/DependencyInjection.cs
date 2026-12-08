@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyBlog.Application.Categories;
 using MyBlog.Application.Comments;
+using MyBlog.Application.Engagement;
 using MyBlog.Application.Users;
 using MyBlog.Application.Posts;
 
@@ -14,6 +15,7 @@ public static class DependencyInjection
         s.AddScoped<IPostService, PostService>();
         s.AddScoped<ICommentService, CommentService>();
         s.AddScoped<IUserDataService, UserDataService>();
+        s.AddScoped<IEngagementService, EngagementService>();
         return s;
     }
 }
