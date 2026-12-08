@@ -1,0 +1,104 @@
+@page "/posts/{slug}"
+@model MyBlog.Web.Pages.Posts.DetailsModel
+@{
+    var p = Model.Post;
+    ViewData["Title"] = p.Title;
+    var signedIn = Model.CurrentUserId is not null;
+    var isAdmin = User.IsInRole("Admin");
+    var loginUrl = Url.Page("/Account/Login", new { area = "Identity", returnUrl = Url.Page("/Posts/Details", new { slug = p.Slug }) });
+    var emoji = new Dictionary<ReactionType, string>
+    {
+        [ReactionType.Like] = "👍", [ReactionType.Love] = "❤️", [ReactionType.Laugh] = "😂", [ReactionType.Wow] = "😮", [ReactionType.Sad] = "😢",
+    };
+}
+
+<article class="mx-auto" style="max-width: 760px">
+    <header class="mb-4">
+        <div class="small text-body-secondary mb-2">
+            <a class="link-secondary" asp-page="/Category" asp-route-slug="@p.CategorySlug">@p.CategoryName</a>
+            · <time datetime="@p.PublishedAt.ToString("o")">@p.PublishedAt.ToString("d MMM yyyy")</time>
+            · @p.AuthorName
+        </div>
+        <h1 class="display-6 fw-semibold">@p.Title</h1>
+        @if (p.AverageRating is { } avg)
+        {
+            <div class="text-body-secondary small">★ @avg.ToString("0.0") (@p.RatingCount @(p.RatingCount == 1 ? "rating" : "ratings"))</div>
+        }
+    </header>
+
+    @if (p.CoverImagePath is not null)
+    {
+        <img src="@p.CoverImagePath" class="img-fluid rounded mb-4 w-100" alt="" />
+    }
+
+    @* Html is sanitized when the post is saved (HtmlContent.Sanitize). *@
+    <div class="post-content mb-5">@Html.Raw(p.Html)</div>
+
+    <section id="reactions" class="border-top pt-4 mb-5">
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            @foreach (var (type, icon) in emoji)
+            {
+                var count = p.ReactionCounts.GetValueOrDefault(type);
+                var mine = p.MyReaction == type;
+                if (signedIn)
+                {
+                    <form method="post" asp-page-handler="React" asp-route-slug="@p.Slug" class="d-inline">
+                        @if (!mine) { <input type="hidden" name="type" value="@type" /> }
+                        <button type="submit" class="btn btn-sm btn-outline-secondary btn-reaction @(mine ? "active" : "")"
+                                aria-pressed="@(mine ? "true" : "false")" title="@type">@icon @count</button>
+                    </form>
+                }
+                else
+                {
+                    <span class="btn btn-sm btn-outline-secondary disabled" title="@type">@icon @count</span>
+                }
+            }
+        </div>
+        @if (signedIn)
+        {
+            <form method="post" asp-page-handler="Rate" asp-route-slug="@p.Slug" class="d-flex align-items-center gap-1">
+                <span class="me-2 small text-body-secondary">Your rating:</span>
+                @for (var i = 1; i <= 5; i++)
+                {
+                    <button type="submit" name="stars" value="@i" class="btn btn-sm @(p.MyRating >= i ? "btn-warning" : "btn-outline-warning")"
+                            aria-label="Rate @i out of 5">★</button>
+                }
+            </form>
+        }
+    </section>
+
+    <section id="comments">
+        <h2 class="h4 mb-3">Comments</h2>
+
+        @if (signedIn)
+        {
+            <form method="post" asp-page-handler="Comment" asp-route-slug="@p.Slug" class="mb-4">
+                <label for="new-comment" class="visually-hidden">Write a comment</label>
+                <textarea id="new-comment" name="body" class="form-control mb-2" rows="3" maxlength="4000" required placeholder="Write a comment…"></textarea>
+                <button type="submit" class="btn btn-primary btn-sm">Post comment</button>
+            </form>
+        }
+        else
+        {
+            <p class="alert alert-light border"><a href="@loginUrl">Sign in</a> to comment, react or rate.</p>
+        }
+
+        @if (Model.Threads.Count == 0)
+        {
+            <p class="text-body-secondary">No comments yet.</p>
+        }
+
+        @foreach (var thread in Model.Threads)
+        {
+            <div class="mb-4">
+                @await Html.PartialAsync("_Comment", new MyBlog.Web.Pages.Posts.CommentView(thread.Comment, p.Slug, Model.CurrentUserId, isAdmin))
+                @foreach (var reply in thread.Replies)
+                {
+                    <div class="comment-reply mt-3">
+                        @await Html.PartialAsync("_Comment", new MyBlog.Web.Pages.Posts.CommentView(reply, p.Slug, Model.CurrentUserId, isAdmin))
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</article>

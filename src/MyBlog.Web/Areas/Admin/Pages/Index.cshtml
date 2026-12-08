@@ -1,0 +1,19 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Admin";
+}
+<div class="row g-3">
+    @foreach (var (label, value, target) in new[] { ("Published posts", Model.Published, "/Posts/Index"), ("Drafts", Model.Drafts, "/Posts/Index"), ("Comments", Model.Comments, "/Comments/Index"), ("Users", Model.Users, "/Users/Index") })
+    {
+        <div class="col-6 col-md-3">
+            <a class="card text-decoration-none h-100" asp-area="Admin" asp-page="@target">
+                <div class="card-body">
+                    <div class="text-body-secondary small">@label</div>
+                    <div class="fs-3 fw-semibold text-body">@value</div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+<a class="btn btn-primary mt-4" asp-area="Admin" asp-page="/Posts/Edit">New post</a>

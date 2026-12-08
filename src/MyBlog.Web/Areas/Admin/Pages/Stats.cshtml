@@ -1,0 +1,117 @@
+@page
+@model StatsModel
+@{
+    ViewData["Title"] = "Statistics";
+    var d = Model.Data;
+    var totalViews = d.Visits.Sum(v => v.Views);
+    var visitorDays = d.Visits.Sum(v => v.UniqueVisitors);
+    var signUps = d.SignUps.Sum(s => s.Count);
+    var engagement = d.Engagement.Sum(e => e.Comments + e.Reactions + e.Ratings);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <h1 class="h3 mb-0">Statistics</h1>
+    <form method="get" class="d-flex flex-wrap align-items-end gap-2">
+        <div><label asp-for="From" class="form-label small mb-0">From</label><input asp-for="From" type="date" class="form-control form-control-sm" /></div>
+        <div><label asp-for="To" class="form-label small mb-0">To</label><input asp-for="To" type="date" class="form-control form-control-sm" /></div>
+        <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+        <a asp-page="/Stats" class="btn btn-sm btn-outline-secondary">Last 30 days</a>
+    </form>
+</div>
+<p class="small text-body-secondary">All dates are UTC. Unique visitors are counted per day; the same person on two days counts twice.</p>
+
+<div class="row g-3 mb-4">
+    @foreach (var (label, value) in new[] { ("Page views", totalViews), ("Visitor-days", visitorDays), ("Sign-ups", signUps), ("Comments, reactions & ratings", engagement) })
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-body-secondary">@label</div>
+                <div class="fs-2 fw-semibold" style="font-variant-numeric: tabular-nums">@value.ToString("N0")</div>
+            </div></div>
+        </div>
+    }
+</div>
+
+<div class="card mb-4"><div class="card-body">
+    <h2 class="h6">Visits per day</h2>
+    <div style="height: 280px"><canvas id="chart-visits" role="img" aria-label="Page views and unique visitors per day"></canvas></div>
+</div></div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <h2 class="h6">Sign-ups per day</h2>
+        <div style="height: 240px"><canvas id="chart-signups" role="img" aria-label="Sign-ups per day"></canvas></div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <h2 class="h6">Engagement per day</h2>
+        <div style="height: 240px"><canvas id="chart-engagement" role="img" aria-label="Comments, reactions and ratings per day"></canvas></div>
+    </div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="h6">Top posts</h2>
+        <table class="table table-sm bg-body">
+            <thead><tr><th>Post</th><th class="text-end">Views</th><th class="text-end">Readers*</th></tr></thead>
+            <tbody>
+            @foreach (var p in d.TopPosts)
+            {
+                <tr><td>@p.Title</td><td class="text-end">@p.Views.ToString("N0")</td><td class="text-end">@p.UniqueReaders.ToString("N0")</td></tr>
+            }
+            @if (d.TopPosts.Count == 0) { <tr><td colspan="3" class="text-body-secondary">No post views in this range.</td></tr> }
+            </tbody>
+        </table>
+        <p class="small text-body-secondary">* distinct readers per day, summed over the range.</p>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h6">Where readers come from</h2>
+        <table class="table table-sm bg-body">
+            <thead><tr><th>Source</th><th class="text-end">Visits</th></tr></thead>
+            <tbody>
+            @foreach (var s in d.TopSources)
+            {
+                <tr><td>@s.Source</td><td class="text-end">@s.Visits.ToString("N0")</td></tr>
+            }
+            @if (d.TopSources.Count == 0) { <tr><td colspan="2" class="text-body-secondary">No visits in this range.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-12">
+        <h2 class="h6">Engagement by post</h2>
+        <table class="table table-sm bg-body">
+            <thead><tr><th>Post</th><th class="text-end">Comments</th><th class="text-end">Reactions</th><th class="text-end">Ratings</th><th class="text-end">Avg rating</th></tr></thead>
+            <tbody>
+            @foreach (var p in d.PostEngagement)
+            {
+                <tr><td>@p.Title</td><td class="text-end">@p.Comments</td><td class="text-end">@p.Reactions</td><td class="text-end">@p.Ratings</td><td class="text-end">@(p.AverageRating?.ToString("0.0") ?? "–")</td></tr>
+            }
+            @if (d.PostEngagement.Count == 0) { <tr><td colspan="5" class="text-body-secondary">No engagement in this range.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<details class="mt-2">
+    <summary class="small">Daily numbers as a table</summary>
+    <table class="table table-sm bg-body mt-2">
+        <thead><tr><th>Day</th><th class="text-end">Views</th><th class="text-end">Unique</th><th class="text-end">Sign-ups</th><th class="text-end">Comments</th><th class="text-end">Reactions</th><th class="text-end">Ratings</th></tr></thead>
+        <tbody>
+        @{
+            var visitsByDay = d.Visits.ToDictionary(v => v.Day);
+            var signByDay = d.SignUps.ToDictionary(v => v.Day, v => v.Count);
+            var engByDay = d.Engagement.ToDictionary(v => v.Day);
+        }
+        @foreach (var day in Model.Days.Reverse())
+        {
+            var v = visitsByDay.GetValueOrDefault(day); var e = engByDay.GetValueOrDefault(day);
+            <tr><td>@day.ToString("yyyy-MM-dd")</td><td class="text-end">@(v?.Views ?? 0)</td><td class="text-end">@(v?.UniqueVisitors ?? 0)</td><td class="text-end">@signByDay.GetValueOrDefault(day)</td><td class="text-end">@(e?.Comments ?? 0)</td><td class="text-end">@(e?.Reactions ?? 0)</td><td class="text-end">@(e?.Ratings ?? 0)</td></tr>
+        }
+        </tbody>
+    </table>
+</details>
+
+<script type="application/json" id="stats-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartData()))</script>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/admin-stats.js" asp-append-version="true"></script>
+}

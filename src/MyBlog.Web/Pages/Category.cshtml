@@ -1,0 +1,7 @@
+@page "/category/{slug}"
+@model CategoryModel
+@{
+    ViewData["Title"] = Model.Category.Name;
+}
+<h1 class="h3 mb-4">@Model.Category.Name</h1>
+<partial name="_PostList" model="Model.Posts" />

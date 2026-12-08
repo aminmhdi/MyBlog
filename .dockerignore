@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/uploads/
+.git/
+.vs/
+.vscode/
+.superpowers/
+backups/
+.env
+tests/
+docs/

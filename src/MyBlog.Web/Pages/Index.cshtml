@@ -1,0 +1,10 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Search) ? "Home" : $"Search: {Model.Search}";
+}
+@if (!string.IsNullOrWhiteSpace(Model.Search))
+{
+    <h1 class="h3 mb-4">Results for “@Model.Search”</h1>
+}
+<partial name="_PostList" model="Model.Posts" />

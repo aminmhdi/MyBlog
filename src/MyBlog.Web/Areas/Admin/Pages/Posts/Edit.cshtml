@@ -1,0 +1,92 @@
+@page
+@model MyBlog.Web.Areas.Admin.Pages.Posts.EditModel
+@{
+    var isNew = Model.Input.Id == 0;
+    ViewData["Title"] = isNew ? "New post" : "Edit post";
+}
+@section Head {
+    <link rel="stylesheet" href="~/lib/quill/quill.snow.css" />
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (Model.Status is { } status)
+    {
+        <span class="badge @(status == PostStatus.Published ? "text-bg-success" : "text-bg-secondary")">@status</span>
+    }
+</div>
+
+@if (!Model.CategoryOptions.Any())
+{
+    <div class="alert alert-warning">Create a <a asp-page="/Categories/Index">category</a> first.</div>
+}
+
+<form method="post" asp-page-handler="Save" enctype="multipart/form-data" id="post-form">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Input.Id" />
+    <input type="hidden" asp-for="Input.CoverImagePath" />
+    <input type="hidden" asp-for="Input.Content" />
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Input.Title" class="form-label">Title</label>
+            <input asp-for="Input.Title" class="form-control" maxlength="200" required />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Input.CategoryId" class="form-label">Category</label>
+            <select asp-for="Input.CategoryId" asp-items="Model.CategoryOptions" class="form-select" required></select>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Summary" class="form-label">Summary</label>
+            <textarea asp-for="Input.Summary" class="form-control" rows="2" maxlength="500"></textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="editor">Content</label>
+            @* Quill reads the initial content from the container; sanitized again because a failed save re-displays posted HTML. *@
+            <div id="editor" class="bg-body" style="min-height: 360px">@Html.Raw(MyBlog.Application.Common.HtmlContent.Sanitize(Model.Input.Content))</div>
+            <div id="editor-error" class="text-danger small mt-1" role="alert"></div>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="CoverImage" class="form-label">Cover image (JPEG, PNG, WebP or GIF, max 5 MB)</label>
+            <input asp-for="CoverImage" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" />
+            @if (Model.Input.CoverImagePath is not null)
+            {
+                <div class="d-flex align-items-center gap-3 mt-2">
+                    <img src="@Model.Input.CoverImagePath" alt="Current cover" style="height: 80px" class="rounded" />
+                    <div class="form-check">
+                        <input asp-for="RemoveCover" class="form-check-input" />
+                        <label asp-for="RemoveCover" class="form-check-label">Remove cover</label>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Back</a>
+    </div>
+</form>
+
+@if (!isNew)
+{
+    <hr class="my-4" />
+    <div class="d-flex gap-2">
+        <form method="post" asp-page-handler="Publish" asp-route-id="@Model.Input.Id">
+            <input type="hidden" name="publish" value="@(Model.Status != PostStatus.Published ? "true" : "false")" />
+            <button type="submit" class="btn @(Model.Status == PostStatus.Published ? "btn-outline-warning" : "btn-success")">
+                @(Model.Status == PostStatus.Published ? "Unpublish" : "Publish")
+            </button>
+        </form>
+        @if (Model.Status == PostStatus.Published && Model.Slug is not null)
+        {
+            <a class="btn btn-outline-secondary" asp-area="" asp-page="/Posts/Details" asp-route-slug="@Model.Slug" target="_blank">View</a>
+        }
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Input.Id" class="ms-auto"
+              onsubmit="return confirm('Delete this post and all its comments?')">
+            <button type="submit" class="btn btn-outline-danger">Delete</button>
+        </form>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/lib/quill/quill.js"></script>
+    <script src="~/js/admin-editor.js" asp-append-version="true"></script>
+}

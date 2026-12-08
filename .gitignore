@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 .superpowers/
 .env
+src/MyBlog.Web/uploads/
+backups/
+.vscode/

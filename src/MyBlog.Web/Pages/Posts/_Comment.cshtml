@@ -1,0 +1,31 @@
+@model MyBlog.Web.Pages.Posts.CommentView
+@{
+    var c = Model.Comment;
+}
+<div id="comment-@c.Id">
+    <div class="small text-body-secondary mb-1">
+        @if (!c.IsDeleted) { <strong class="text-body">@c.AuthorName</strong> <text>·</text> }
+        <time datetime="@c.CreatedAt.ToString("o")">@c.CreatedAt.ToString("d MMM yyyy HH:mm") UTC</time>
+    </div>
+    <p class="mb-1 @(c.IsDeleted ? "fst-italic text-body-secondary" : "")" style="white-space: pre-line">@c.Body</p>
+    @if (Model.CurrentUserId is not null && !c.IsDeleted)
+    {
+        <div class="d-flex gap-2">
+            <button class="btn btn-link btn-sm p-0" type="button" data-bs-toggle="collapse" data-bs-target="#reply-@c.Id"
+                    aria-expanded="false" aria-controls="reply-@c.Id">Reply</button>
+            @if (Model.CanDelete)
+            {
+                <form method="post" asp-page-handler="DeleteComment" asp-route-slug="@Model.Slug" onsubmit="return confirm('Delete this comment?')">
+                    <input type="hidden" name="commentId" value="@c.Id" />
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger">Delete</button>
+                </form>
+            }
+        </div>
+        <form method="post" asp-page-handler="Comment" asp-route-slug="@Model.Slug" class="collapse mt-2" id="reply-@c.Id">
+            <input type="hidden" name="replyTo" value="@c.Id" />
+            <label for="reply-body-@c.Id" class="visually-hidden">Reply to @c.AuthorName</label>
+            <textarea id="reply-body-@c.Id" name="body" class="form-control mb-2" rows="2" maxlength="4000" required></textarea>
+            <button type="submit" class="btn btn-primary btn-sm">Reply</button>
+        </form>
+    }
+</div>

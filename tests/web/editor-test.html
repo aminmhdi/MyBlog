@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>
+<!-- Browser check for wwwroot/js/admin-editor.js. Run tests/web/run-editor-test.ps1; every check must be true. -->
+<form id="post-form"><input name="__RequestVerificationToken" value="tok"><input type="hidden" id="Input_Content" name="Input.Content">
+<div id="editor"><ul><li>apple</li><li>pear</li></ul><p>the quick brown fox</p></div><div id="editor-error"></div></form>
+<pre id="out">pending</pre>
+<script>
+  // Stub the upload endpoint so the test runs offline.
+  window.fetch = async (url, opts) => ({ ok: true, json: async () => ({ url: '/uploads/stub.png' }) });
+</script>
+<script src="/src/MyBlog.Web/wwwroot/lib/quill/quill.js"></script>
+<script src="/src/MyBlog.Web/wwwroot/js/admin-editor.js"></script>
+<script>
+(async () => {
+  const form = document.getElementById('post-form');
+  const quill = Quill.find(document.getElementById('editor'));
+  // Simulate pasting/dropping an image file through Quill's uploader module.
+  const file = new File([new Uint8Array([137,80,78,71,13,10,26,10])], 'shot.png', { type: 'image/png' });
+  quill.setSelection(quill.getLength() - 1);
+  quill.uploader.upload(quill.getSelection(true), [file]);
+  await new Promise(r => setTimeout(r, 500));
+  form.dispatchEvent(new Event('submit', { cancelable: true }));
+  const html = document.getElementById('Input_Content').value;
+  const checks = {
+    bulletListIsUl: html.includes('<ul>') && !html.includes('data-list'),
+    plainSpacesKept: html.includes('the quick brown fox'),
+    pastedImageUploaded: html.includes('src="/uploads/stub.png"') && !html.includes('data:image'),
+  };
+  document.getElementById('out').textContent = JSON.stringify(checks) + '\n' + html;
+})();
+</script></body></html>

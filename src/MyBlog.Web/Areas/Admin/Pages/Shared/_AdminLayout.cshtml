@@ -1,0 +1,16 @@
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+    var section = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string Active(string prefix) => section.StartsWith(prefix) ? "active" : "";
+}
+@section Head { @await RenderSectionAsync("Head", required: false) }
+<ul class="nav nav-pills mb-4">
+    <li class="nav-item"><a class="nav-link @(section == "/Index" ? "active" : "")" asp-area="Admin" asp-page="/Index">Overview</a></li>
+    <li class="nav-item"><a class="nav-link @Active("/Posts")" asp-area="Admin" asp-page="/Posts/Index">Posts</a></li>
+    <li class="nav-item"><a class="nav-link @Active("/Categories")" asp-area="Admin" asp-page="/Categories/Index">Categories</a></li>
+    <li class="nav-item"><a class="nav-link @Active("/Comments")" asp-area="Admin" asp-page="/Comments/Index">Comments</a></li>
+    <li class="nav-item"><a class="nav-link @Active("/Users")" asp-area="Admin" asp-page="/Users/Index">Users</a></li>
+    <li class="nav-item"><a class="nav-link @Active("/Stats")" asp-area="Admin" asp-page="/Stats">Statistics</a></li>
+</ul>
+@RenderBody()
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }

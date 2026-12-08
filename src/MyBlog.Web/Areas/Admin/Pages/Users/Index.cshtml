@@ -1,0 +1,38 @@
+@page
+@model MyBlog.Web.Areas.Admin.Pages.Users.IndexModel
+@{
+    ViewData["Title"] = "Users";
+}
+<h1 class="h3 mb-3">Users</h1>
+<table class="table align-middle bg-body">
+    <thead><tr><th>Name</th><th>Email</th><th>Joined (UTC)</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var u in Model.Users)
+    {
+        var self = u.Id == Model.CurrentUserId;
+        <tr>
+            <td>@u.DisplayName @if (self) { <span class="text-body-secondary">(you)</span> }</td>
+            <td>@u.Email @if (!u.EmailConfirmed) { <span class="badge text-bg-light border">unconfirmed</span> }</td>
+            <td>@u.CreatedAt.ToString("yyyy-MM-dd")</td>
+            <td>
+                @if (u.IsAdmin) { <span class="badge text-bg-primary">Admin</span> }
+                @if (u.IsLocked) { <span class="badge text-bg-danger">Locked</span> }
+            </td>
+            <td class="text-end">
+                @if (!self)
+                {
+                    <div class="d-inline-flex gap-2">
+                        <form method="post" asp-page-handler="ToggleAdmin" asp-route-id="@u.Id">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">@(u.IsAdmin ? "Remove admin" : "Make admin")</button>
+                        </form>
+                        <form method="post" asp-page-handler="Lock" asp-route-id="@u.Id">
+                            <input type="hidden" name="locked" value="@(u.IsLocked ? "false" : "true")" />
+                            <button type="submit" class="btn btn-sm @(u.IsLocked ? "btn-outline-success" : "btn-outline-danger")">@(u.IsLocked ? "Unlock" : "Lock")</button>
+                        </form>
+                    </div>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
