@@ -1,0 +1,54 @@
+# Production: docker compose -f docker-compose.yml up -d
+# Development: docker compose up --build   (docker-compose.override.yml is added automatically)
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express   # free edition licensed for production (10 GB per database)
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # shortcut: the app connects as sa; create a dedicated login if other apps share this server.
+      ConnectionStrings__Default: Server=sqlserver;Database=MyBlog;User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True
+    volumes:
+      - uploads:/app/uploads
+      - dpkeys:/app/keys
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  sqldata:
+  uploads:
+  dpkeys:
+  caddy_data:
+  caddy_config:

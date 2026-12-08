@@ -1,0 +1,19 @@
+# Development overrides, applied automatically by `docker compose up`.
+services:
+  web:
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Smtp__Host: mailpit
+      Smtp__Port: "1025"
+      Smtp__UseSsl: "false"
+      Smtp__User: ""
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+  caddy:
+    profiles: ["prod"]   # not started in development
