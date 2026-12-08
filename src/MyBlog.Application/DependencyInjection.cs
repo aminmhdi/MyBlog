@@ -3,6 +3,7 @@ using MyBlog.Application.Categories;
 using MyBlog.Application.Comments;
 using MyBlog.Application.Engagement;
 using MyBlog.Application.Images;
+using MyBlog.Application.Stats;
 using MyBlog.Application.Users;
 using MyBlog.Application.Posts;
 
@@ -18,6 +19,7 @@ public static class DependencyInjection
         s.AddScoped<IUserDataService, UserDataService>();
         s.AddScoped<IEngagementService, EngagementService>();
         s.AddScoped<IImageService, ImageService>();
+        s.AddScoped<IStatsService, StatsService>();
         return s;
     }
 }

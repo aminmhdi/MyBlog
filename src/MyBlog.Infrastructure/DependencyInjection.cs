@@ -3,7 +3,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MyBlog.Application.Common;
 using MyBlog.Application.Images;
+using MyBlog.Application.Stats;
 using MyBlog.Infrastructure.Files;
+using MyBlog.Infrastructure.Stats;
 using MyBlog.Infrastructure.Persistence;
 
 namespace MyBlog.Infrastructure;
@@ -15,6 +17,7 @@ public static class DependencyInjection
         s.AddDbContext<AppDbContext>(o => o.UseSqlServer(config.GetConnectionString("Default")));
         s.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         s.AddSingleton<IFileStorage, LocalFileStorage>();
+        s.AddSingleton<IDailySalt, DailySalt>();
         return s;
     }
 }
