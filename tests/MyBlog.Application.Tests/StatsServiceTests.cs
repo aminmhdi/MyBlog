@@ -107,5 +107,15 @@ public class StatsServiceTests
         Assert.Equal(new PostViews(post.Id, post.Title, 2, 2), d.TopPosts.Single());
         Assert.Equal(new DailyEngagement(DateOnly.FromDateTime(Day), 1, 0, 1), d.Engagement.Single());
         Assert.Equal(new PostEngagement(post.Id, post.Title, 1, 0, 1, 4.0), d.PostEngagement.Single());
+        Assert.Equal((2, 2, 0, 2), (d.TotalViews, d.VisitorDays, d.TotalSignUps, d.TotalEngagement));
     }
+
+    [Theory]
+    [InlineData(112, 100, 12)]
+    [InlineData(50, 100, -50)]
+    [InlineData(0, 4, -100)]
+    [InlineData(5, 0, null)] // nothing to compare with
+    [InlineData(0, 0, null)]
+    public void PercentChange_ComparesWithPreviousPeriod(int current, int previous, int? expected) =>
+        Assert.Equal(expected, DashboardDto.PercentChange(current, previous));
 }

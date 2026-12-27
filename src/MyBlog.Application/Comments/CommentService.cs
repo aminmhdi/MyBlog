@@ -84,10 +84,11 @@ public class CommentService(IAppDbContext db) : ICommentService
         await db.SaveChangesAsync();
     }
 
-    public async Task<IReadOnlyList<CommentAdminRowDto>> ListForAdminAsync(int? postId) =>
+    public async Task<IReadOnlyList<CommentAdminRowDto>> ListForAdminAsync(int? postId, int? take = null) =>
         await db.Comments.Where(c => !c.IsDeleted && (postId == null || c.PostId == postId))
             .OrderByDescending(c => c.CreatedAt)
             .Join(db.Posts, c => c.PostId, p => p.Id, (c, p) => new CommentAdminRowDto(c.Id, c.PostId, p.Title,
                 c.User != null ? c.User.DisplayName : "", c.Body, c.CreatedAt, c.IsHidden, c.ParentCommentId != null))
+            .Take(take ?? int.MaxValue)
             .ToListAsync();
 }

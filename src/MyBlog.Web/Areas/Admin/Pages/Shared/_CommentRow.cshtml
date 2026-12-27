@@ -1,0 +1,24 @@
+@model MyBlog.Application.Comments.CommentAdminRowDto
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString; // back to this page, filters included
+}
+<li class="comment-row">
+    <div class="small text-body-secondary">
+        <strong class="text-body">@Model.AuthorName</strong> @(Model.IsReply ? "replied on" : "on")
+        <a asp-area="Admin" asp-page="/Posts/Edit" asp-route-id="@Model.PostId">@Model.PostTitle</a>,
+        <time datetime="@Model.CreatedAt.ToString("s")Z">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</time>
+        @if (Model.IsHidden) { <span class="badge bg-warning-subtle text-warning-emphasis">Hidden</span> }
+    </div>
+    <p class="comment-body">@Model.Body</p>
+    <div class="comment-actions">
+        <form method="post" asp-area="Admin" asp-page="/Comments/Index" asp-page-handler="Hide" asp-route-id="@Model.Id">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <input type="hidden" name="hidden" value="@(Model.IsHidden ? "false" : "true")" />
+            <button type="submit" class="btn btn-sm btn-quiet" aria-label="@(Model.IsHidden ? "Unhide" : "Hide") comment by @Model.AuthorName">@(Model.IsHidden ? "Unhide" : "Hide")</button>
+        </form>
+        <form method="post" asp-area="Admin" asp-page="/Comments/Index" asp-page-handler="Delete" asp-route-id="@Model.Id" onsubmit="return confirm('Delete this comment?')">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button type="submit" class="btn btn-sm btn-quiet btn-quiet-danger" aria-label="Delete comment by @Model.AuthorName">Delete</button>
+        </form>
+    </div>
+</li>

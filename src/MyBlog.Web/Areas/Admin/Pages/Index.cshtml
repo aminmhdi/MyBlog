@@ -1,19 +1,204 @@
 @page
 @model IndexModel
+@using MyBlog.Application.Stats
 @{
-    ViewData["Title"] = "Admin";
+    ViewData["Title"] = "Dashboard";
+    var d = Model.Data;
+    var before = Model.Previous;
+    var days = Model.Days.Count;
 }
-<div class="row g-3">
-    @foreach (var (label, value, target) in new[] { ("Published posts", Model.Published, "/Posts/Index"), ("Drafts", Model.Drafts, "/Posts/Index"), ("Comments", Model.Comments, "/Comments/Index"), ("Users", Model.Users, "/Users/Index") })
-    {
-        <div class="col-6 col-md-3">
-            <a class="card text-decoration-none h-100" asp-area="Admin" asp-page="@target">
-                <div class="card-body">
-                    <div class="text-body-secondary small">@label</div>
-                    <div class="fs-3 fw-semibold text-body">@value</div>
-                </div>
-            </a>
-        </div>
-    }
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <p class="mb-0 text-body-secondary">
+        @Model.From!.Value.ToString("d MMM yyyy") to @Model.To!.Value.ToString("d MMM yyyy") (UTC), compared with the @(days == 1 ? "day" : $"{days} days") before
+    </p>
+    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+        <label asp-for="From" class="small">From</label><input asp-for="From" type="date" class="form-control form-control-sm w-auto" />
+        <label asp-for="To" class="small">To</label><input asp-for="To" type="date" class="form-control form-control-sm w-auto" />
+        <button type="submit" class="btn btn-sm btn-outline-primary">Apply</button>
+        <a asp-page="/Index" class="btn btn-sm btn-quiet">Last 30 days</a>
+    </form>
 </div>
-<a class="btn btn-primary mt-4" asp-area="Admin" asp-page="/Posts/Edit">New post</a>
+
+<section class="panel mb-3" aria-label="Traffic">
+    <dl class="kpis">
+        @foreach (var (label, now, was) in new[]
+        {
+            ("Page views", d.TotalViews, before.TotalViews),
+            ("Visitor-days", d.VisitorDays, before.VisitorDays),
+            ("Sign-ups", d.TotalSignUps, before.TotalSignUps),
+            ("Engagement", d.TotalEngagement, before.TotalEngagement),
+        })
+        {
+            var change = DashboardDto.PercentChange(now, was);
+            <div>
+                <dt>@label</dt>
+                <dd class="kpi-value">@now.ToString("N0")</dd>
+                <dd class="kpi-change">
+                    @if (change is null)
+                    {
+                        @(days == 1 ? "None the day before" : $"None in the {days} days before")
+                    }
+                    else if (change == 0)
+                    {
+                        @:About the same as @was.ToString("N0")
+                    }
+                    else
+                    {
+                        <span class="@(change > 0 ? "trend-up" : "trend-down")"><span aria-hidden="true">@(change > 0 ? "▲" : "▼")</span><span class="visually-hidden">@(change > 0 ? "Up" : "Down")</span> @Math.Abs(change.Value).ToString("N0")%</span>
+                        @:from @was.ToString("N0")
+                    }
+                </dd>
+            </div>
+        }
+    </dl>
+    <div class="panel-body">
+        <h2>Visits per day</h2>
+        <div class="chart"><canvas id="chart-visits" role="img" aria-label="Page views and unique visitors per day"></canvas></div>
+        <p class="small text-body-secondary mb-0 mt-2">Unique visitors are counted per day: someone who visits on two days counts twice in visitor-days and reader-days. Engagement is comments, reactions and ratings together.</p>
+    </div>
+</section>
+
+<div class="row g-3 mb-3">
+    <div class="col-xl-7">
+        <section class="panel h-100">
+            <header class="panel-head"><h2>Latest comments</h2><a class="small" asp-page="/Comments/Index">All comments</a></header>
+            @if (Model.LatestComments.Count == 0)
+            {
+                <p class="empty">No comments yet. They show up here as soon as readers post them.</p>
+            }
+            else
+            {
+                <ul class="comment-list comment-list-short">
+                    @foreach (var c in Model.LatestComments) { <partial name="_CommentRow" model="c" /> }
+                </ul>
+            }
+        </section>
+    </div>
+    <div class="col-xl-5 d-flex flex-column gap-3">
+        <section class="panel">
+            <header class="panel-head"><h2>Drafts <span class="count">@Model.Drafts.Count</span></h2><a class="small" asp-page="/Posts/Index">All posts</a></header>
+            @if (Model.Drafts.Count == 0)
+            {
+                <p class="empty">No drafts. Start one with New post.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th>Post</th><th class="text-end">Updated (UTC)</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.Drafts.Take(5))
+                    {
+                        <tr><td><a asp-page="/Posts/Edit" asp-route-id="@p.Id">@p.Title</a></td><td class="num">@p.UpdatedAt.ToString("yyyy-MM-dd")</td></tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </section>
+        <section class="panel flex-grow-1">
+            <header class="panel-head"><h2>Top posts</h2></header>
+            @if (d.TopPosts.Count == 0)
+            {
+                <p class="empty">No post views in this range.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th>Post</th><th class="text-end">Views</th><th class="text-end">Reader-days</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in d.TopPosts)
+                    {
+                        <tr><td><a asp-page="/Posts/Edit" asp-route-id="@p.PostId">@p.Title</a></td><td class="num">@p.Views.ToString("N0")</td><td class="num">@p.UniqueReaders.ToString("N0")</td></tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </section>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-xl-6">
+        <section class="panel h-100"><div class="panel-body">
+            <h2>Sign-ups per day</h2>
+            <div class="chart chart-small"><canvas id="chart-signups" role="img" aria-label="Sign-ups per day"></canvas></div>
+        </div></section>
+    </div>
+    <div class="col-xl-6">
+        <section class="panel h-100"><div class="panel-body">
+            <h2>Comments, reactions and ratings per day</h2>
+            <div class="chart chart-small"><canvas id="chart-engagement" role="img" aria-label="Comments, reactions and ratings per day"></canvas></div>
+        </div></section>
+    </div>
+    <div class="col-xl-5">
+        <section class="panel h-100">
+            <header class="panel-head"><h2>Where readers come from</h2></header>
+            @if (d.TopSources.Count == 0)
+            {
+                <p class="empty">No visits in this range.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th>Source</th><th class="text-end">Visits</th></tr></thead>
+                    <tbody>
+                    @foreach (var s in d.TopSources)
+                    {
+                        <tr><td>@s.Source</td><td class="num">@s.Visits.ToString("N0")</td></tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </section>
+    </div>
+    <div class="col-xl-7">
+        <section class="panel h-100">
+            <header class="panel-head"><h2>Engagement by post</h2></header>
+            @if (d.PostEngagement.Count == 0)
+            {
+                <p class="empty">No comments, reactions or ratings in this range.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>Post</th><th class="text-end">Comments</th><th class="text-end">Reactions</th><th class="text-end">Ratings</th><th class="text-end">Average</th></tr></thead>
+                        <tbody>
+                        @foreach (var p in d.PostEngagement)
+                        {
+                            <tr><td><a asp-page="/Posts/Edit" asp-route-id="@p.PostId">@p.Title</a></td><td class="num">@p.Comments</td><td class="num">@p.Reactions</td><td class="num">@p.Ratings</td><td class="num">@(p.AverageRating?.ToString("0.0") ?? "–")</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+<details class="panel">
+    <summary class="panel-head">Daily numbers as a table</summary>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Day</th><th class="text-end">Views</th><th class="text-end">Unique</th><th class="text-end">Sign-ups</th><th class="text-end">Comments</th><th class="text-end">Reactions</th><th class="text-end">Ratings</th></tr></thead>
+            <tbody>
+            @{
+                var visitsByDay = d.Visits.ToDictionary(v => v.Day);
+                var signByDay = d.SignUps.ToDictionary(v => v.Day, v => v.Count);
+                var engByDay = d.Engagement.ToDictionary(v => v.Day);
+            }
+            @foreach (var day in Model.Days.Reverse())
+            {
+                var v = visitsByDay.GetValueOrDefault(day); var e = engByDay.GetValueOrDefault(day);
+                <tr><td>@day.ToString("yyyy-MM-dd")</td><td class="num">@(v?.Views ?? 0)</td><td class="num">@(v?.UniqueVisitors ?? 0)</td><td class="num">@signByDay.GetValueOrDefault(day)</td><td class="num">@(e?.Comments ?? 0)</td><td class="num">@(e?.Reactions ?? 0)</td><td class="num">@(e?.Ratings ?? 0)</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</details>
+
+<script type="application/json" id="stats-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartData()))</script>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/admin-stats.js" asp-append-version="true"></script>
+}

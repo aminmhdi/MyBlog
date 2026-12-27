@@ -12,4 +12,15 @@ public record PostEngagement(int PostId, string Title, int Comments, int Reactio
 
 public record DashboardDto(IReadOnlyList<DailyVisits> Visits, IReadOnlyList<PostViews> TopPosts,
     IReadOnlyList<SourceCount> TopSources, IReadOnlyList<DailyCount> SignUps,
-    IReadOnlyList<DailyEngagement> Engagement, IReadOnlyList<PostEngagement> PostEngagement);
+    IReadOnlyList<DailyEngagement> Engagement, IReadOnlyList<PostEngagement> PostEngagement)
+{
+    public int TotalViews => Visits.Sum(v => v.Views);
+    /// <summary>Unique visitors per day, summed: the same person on two days counts twice.</summary>
+    public int VisitorDays => Visits.Sum(v => v.UniqueVisitors);
+    public int TotalSignUps => SignUps.Sum(s => s.Count);
+    public int TotalEngagement => Engagement.Sum(e => e.Comments + e.Reactions + e.Ratings);
+
+    /// <summary>Whole percent; null when the previous period had nothing to compare with.</summary>
+    public static int? PercentChange(int current, int previous) =>
+        previous == 0 ? null : (int)Math.Round((current - previous) * 100.0 / previous);
+}

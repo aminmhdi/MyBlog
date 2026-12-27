@@ -32,7 +32,8 @@ public class EditModel(IPostService posts, ICategoryService categories, IImageSe
         return Page();
     }
 
-    public async Task<IActionResult> OnPostSaveAsync()
+    /// <summary>Saves the post; Publish and Unpublish are the same form with <paramref name="publish"/> set, so edits are never lost.</summary>
+    public async Task<IActionResult> OnPostSaveAsync(bool? publish)
     {
         try
         {
@@ -43,7 +44,8 @@ public class EditModel(IPostService posts, ICategoryService categories, IImageSe
                 Input.CoverImagePath = await images.SaveAsync(stream, CoverImage.Length);
             }
             var id = await posts.SaveAsync(Input, Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
-            TempData["Message"] = "Saved.";
+            if (publish is { } value) await posts.SetPublishedAsync(id, value);
+            TempData["Message"] = publish switch { true => "Published.", false => "Moved back to drafts.", null => "Saved." };
             return RedirectToPage(new { id });
         }
         catch (ValidationException ex)
@@ -52,14 +54,6 @@ public class EditModel(IPostService posts, ICategoryService categories, IImageSe
             await LoadAsync();
             return Page();
         }
-    }
-
-    public async Task<IActionResult> OnPostPublishAsync(int id, bool publish)
-    {
-        if (await posts.GetForEditAsync(id) is null) return NotFound();
-        await posts.SetPublishedAsync(id, publish);
-        TempData["Message"] = publish ? "Published." : "Moved back to drafts.";
-        return RedirectToPage(new { id });
     }
 
     public async Task<IActionResult> OnPostDeleteAsync(int id)

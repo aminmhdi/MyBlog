@@ -3,27 +3,35 @@
 @{
     ViewData["Title"] = "Posts";
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Posts</h1>
-    <a class="btn btn-primary" asp-page="Edit">New post</a>
-</div>
-<table class="table table-hover align-middle bg-body">
-    <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated (UTC)</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var p in Model.Posts)
+<section class="panel">
+    <header class="panel-head"><h2>All posts <span class="count">@Model.Posts.Count</span></h2></header>
+    @if (Model.Posts.Count == 0)
     {
-        <tr>
-            <td><a asp-page="Edit" asp-route-id="@p.Id">@p.Title</a></td>
-            <td>@p.CategoryName</td>
-            <td><span class="badge @(p.Status == PostStatus.Published ? "text-bg-success" : "text-bg-secondary")">@p.Status</span></td>
-            <td>@p.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</td>
-            <td class="text-end">
-                @if (p.Status == PostStatus.Published)
-                {
-                    <a asp-area="" asp-page="/Posts/Details" asp-route-slug="@p.Slug" target="_blank">View</a>
-                }
-            </td>
-        </tr>
+        <p class="empty">No posts yet. Write your first one with New post.</p>
     }
-    </tbody>
-</table>
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated (UTC)</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.Posts)
+                {
+                    <tr>
+                        <td><a class="fw-semibold" asp-page="Edit" asp-route-id="@p.Id">@p.Title</a></td>
+                        <td>@p.CategoryName</td>
+                        <td><partial name="_PostStatus" model="p.Status" /></td>
+                        <td class="text-nowrap">@p.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="text-end">
+                            @if (p.Status == PostStatus.Published)
+                            {
+                                <a class="btn btn-sm btn-quiet" asp-area="" asp-page="/Posts/Details" asp-route-slug="@p.Slug" target="_blank" aria-label="View @p.Title">View</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
