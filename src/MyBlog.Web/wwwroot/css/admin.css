@@ -1,0 +1,88 @@
+/* Admin area: frame, panels, lists and post editor. Colours and fonts come from site.css. */
+
+html.admin { font-size: 93.75%; }
+.admin .form-control, .admin .form-select { background-color: #fff; }
+
+/* Frame: white menu on the left (the logo GIF has a white background), content on mist. */
+.admin-side { --bs-offcanvas-width: 17rem; }
+.admin-menu { display: flex; flex-direction: column; gap: 1.5rem; height: 100%; padding: 1.25rem .9rem; background: #fff; overflow-y: auto; }
+.admin-shell > .visually-hidden-focusable:focus { position: absolute; z-index: 10; padding: .5rem 1rem; background: #fff; } /* stays out of the grid */
+.admin-logo { padding: 0 .6rem; }
+.admin-logo img { height: 36px; width: auto; display: block; }
+.admin-link { display: flex; align-items: center; gap: .75rem; padding: .55rem .75rem; margin-bottom: .15rem; border-radius: 6px; color: var(--navy); font-weight: 500; text-decoration: none; }
+.admin-link:hover { background: var(--mist); color: var(--navy); }
+.admin-link[aria-current] { background: var(--bs-primary-bg-subtle); color: var(--ink); font-weight: 650; }
+.admin-link svg, .admin-top svg { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.admin-account { margin-top: auto; padding: .75rem .75rem 0; border-top: 3px solid var(--sand); }
+.admin-account .nav-link { padding: .3rem 0; color: var(--slate); text-align: left; }
+.admin-account .nav-link:hover { color: var(--ink); }
+
+.admin-content { min-width: 0; padding: 0 1rem 2.5rem; }
+.admin-top { display: flex; align-items: center; gap: .5rem; padding: 1.1rem 0; }
+.admin-top h1 { font-size: 1.6rem; margin: 0 auto 0 0; }
+.admin-top .btn { white-space: nowrap; }
+@media (max-width: 575.98px) { .admin-top h1 { font-size: 1.35rem; } .admin-top .btn { --bs-btn-padding-x: .6rem; } }
+
+@media (min-width: 992px) {
+    .admin-shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; }
+    .admin-menu { position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--line); }
+    .admin-content { padding: 0 2rem 3rem; }
+    .admin-content > * { max-width: 90rem; }
+}
+
+/* Panels */
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.panel h2 { font-size: 1.05rem; margin: 0; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: 1rem 1.25rem; }
+.panel-body { padding: 1.1rem 1.25rem; }
+.panel-body > h2 { margin-bottom: .75rem; }
+summary.panel-head { display: list-item; font-weight: 650; cursor: pointer; }
+.count { color: var(--slate); font-weight: 400; margin-left: .25rem; }
+.empty { padding: .25rem 1.25rem 1.25rem; margin: 0; color: var(--slate); }
+
+/* Headline numbers: one strip that reads as the heading of the visits chart below it. */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-bottom: 1px solid var(--line); }
+.kpis > div { padding: 1.1rem 1.25rem; }
+.kpis > div + div { border-left: 1px solid var(--line); }
+.kpis dt { font-weight: 500; color: var(--slate); }
+.kpis dd { margin: 0; }
+.kpi-value { font-size: 2.2rem; font-weight: 650; line-height: 1.25; letter-spacing: -.02em; }
+.kpi-change { font-size: .9rem; color: var(--slate); }
+.trend-up { color: #146c43; font-weight: 600; }
+.trend-down { color: #b02a37; font-weight: 600; }
+@media (max-width: 767.98px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpis > div:nth-child(odd) { border-left: 0; }
+    .kpis > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+.chart { height: 280px; }
+.chart-small { height: 220px; }
+
+/* Lists */
+.panel .table { margin: 0; vertical-align: middle; --bs-table-bg: transparent; }
+.panel .table td:first-child { overflow-wrap: anywhere; } /* long traffic sources */
+.panel .table-responsive { position: relative; } /* keeps visually-hidden text inside the scroll area */
+.panel .table-responsive td:first-child { min-width: 11rem; }
+.panel .table > :not(caption) > * > * { padding: .6rem .75rem; }
+.panel .table > * > tr > :first-child { padding-left: 1.25rem; }
+.panel .table > * > tr > :last-child { padding-right: 1.25rem; }
+.panel .table > tbody > tr:last-child > * { border-bottom: 0; }
+.panel .table th { white-space: nowrap; font-size: .9rem; font-weight: 500; color: var(--slate); }
+.panel .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.comment-list { list-style: none; margin: 0; padding: 0; }
+.comment-row { padding: .9rem 1.25rem .6rem; border-top: 1px solid var(--line); }
+.comment-body { margin: .35rem 0 .25rem; max-width: 75ch; white-space: pre-line; overflow-wrap: anywhere; }
+.comment-actions { display: flex; gap: .25rem; margin-left: -.5rem; } /* button text lines up with the comment */
+.comment-list-short .comment-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+.btn-quiet { --bs-btn-focus-shadow-rgb: 34, 54, 168; --bs-btn-color: var(--ink); --bs-btn-hover-color: var(--ink-deep); --bs-btn-hover-bg: var(--bs-primary-bg-subtle); --bs-btn-active-color: var(--ink-deep); --bs-btn-active-bg: var(--bs-primary-bg-subtle); --bs-btn-font-weight: 500; }
+.btn-quiet-danger { --bs-btn-focus-shadow-rgb: 176, 42, 55; --bs-btn-color: #b02a37; --bs-btn-hover-color: #842029; --bs-btn-hover-bg: #f8d7da; --bs-btn-active-color: #842029; --bs-btn-active-bg: #f8d7da; }
+
+/* Post editor: writing on the left, everything about publishing on the right. */
+.admin .ql-toolbar.ql-snow, .admin .ql-container.ql-snow { border-color: var(--line); background: #fff; }
+.admin .ql-toolbar.ql-snow { border-radius: 8px 8px 0 0; }
+.admin .ql-container.ql-snow { border-radius: 0 0 8px 8px; }
+.admin .ql-editor { min-height: 26rem; font-family: var(--serif); font-size: 1.15rem; line-height: 1.7; }
+@media (min-width: 992px) { .editor-side { position: sticky; top: 1.1rem; } }
+.editor-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; margin-bottom: .5rem; }
+.category-name { max-width: 24rem; min-width: 14rem; }

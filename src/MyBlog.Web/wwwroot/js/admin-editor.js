@@ -27,6 +27,8 @@
         },
     });
 
+    quill.root.setAttribute('aria-label', 'Content');
+
     function pickImage() {
         const input = document.createElement('input');
         input.type = 'file';

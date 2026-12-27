@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MyBlog.Application.Comments;
 using MyBlog.Application.Common;
+using MyBlog.Domain.Entities;
 using MyBlog.Domain.Enums;
 
 namespace MyBlog.Application.Tests;
@@ -126,6 +127,23 @@ public class CommentServiceTests
         await service.SetHiddenAsync(b, true);
 
         Assert.Equal(a, (await service.GetThreadsAsync(post.Id)).Single().Comment.Id);
+    }
+
+    [Fact]
+    public async Task ListForAdmin_Take_ReturnsNewestFirst()
+    {
+        using var db = TestDb.Create();
+        var (user, post) = await TestDb.SeedPostAsync(db);
+        var day = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+        db.Comments.AddRange(
+            new Comment { PostId = post.Id, UserId = user.Id, Body = "middle", CreatedAt = day.AddDays(1) },
+            new Comment { PostId = post.Id, UserId = user.Id, Body = "newest", CreatedAt = day.AddDays(2) },
+            new Comment { PostId = post.Id, UserId = user.Id, Body = "oldest", CreatedAt = day });
+        await db.SaveChangesAsync();
+
+        var rows = await new CommentService(db).ListForAdminAsync(null, take: 2);
+
+        Assert.Equal(["newest", "middle"], rows.Select(r => r.Body));
     }
 }
 

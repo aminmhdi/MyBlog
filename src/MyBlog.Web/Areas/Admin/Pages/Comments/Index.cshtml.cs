@@ -19,16 +19,16 @@ public class IndexModel(ICommentService comments, IPostService posts) : PageMode
         PostOptions = (await posts.ListAllAsync()).Select(p => new SelectListItem(p.Title, p.Id.ToString(), p.Id == PostId));
     }
 
-    public async Task<IActionResult> OnPostHideAsync(int id, bool hidden)
+    public async Task<IActionResult> OnPostHideAsync(int id, bool hidden, string returnUrl = "/Admin/Comments")
     {
         await comments.SetHiddenAsync(id, hidden);
-        return RedirectToPage(new { PostId });
+        return LocalRedirect(returnUrl);
     }
 
-    public async Task<IActionResult> OnPostDeleteAsync(int id)
+    public async Task<IActionResult> OnPostDeleteAsync(int id, string returnUrl = "/Admin/Comments")
     {
         await comments.DeleteAsync(id, Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!), isAdmin: true);
         TempData["Message"] = "Comment deleted.";
-        return RedirectToPage(new { PostId });
+        return LocalRedirect(returnUrl);
     }
 }

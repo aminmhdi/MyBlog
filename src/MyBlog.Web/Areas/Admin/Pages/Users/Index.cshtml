@@ -3,36 +3,41 @@
 @{
     ViewData["Title"] = "Users";
 }
-<h1 class="h3 mb-3">Users</h1>
-<table class="table align-middle bg-body">
-    <thead><tr><th>Name</th><th>Email</th><th>Joined (UTC)</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var u in Model.Users)
-    {
-        var self = u.Id == Model.CurrentUserId;
-        <tr>
-            <td>@u.DisplayName @if (self) { <span class="text-body-secondary">(you)</span> }</td>
-            <td>@u.Email @if (!u.EmailConfirmed) { <span class="badge text-bg-light border">unconfirmed</span> }</td>
-            <td>@u.CreatedAt.ToString("yyyy-MM-dd")</td>
-            <td>
-                @if (u.IsAdmin) { <span class="badge text-bg-primary">Admin</span> }
-                @if (u.IsLocked) { <span class="badge text-bg-danger">Locked</span> }
-            </td>
-            <td class="text-end">
-                @if (!self)
-                {
-                    <div class="d-inline-flex gap-2">
-                        <form method="post" asp-page-handler="ToggleAdmin" asp-route-id="@u.Id">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">@(u.IsAdmin ? "Remove admin" : "Make admin")</button>
-                        </form>
-                        <form method="post" asp-page-handler="Lock" asp-route-id="@u.Id">
-                            <input type="hidden" name="locked" value="@(u.IsLocked ? "false" : "true")" />
-                            <button type="submit" class="btn btn-sm @(u.IsLocked ? "btn-outline-success" : "btn-outline-danger")">@(u.IsLocked ? "Unlock" : "Lock")</button>
-                        </form>
-                    </div>
-                }
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+<section class="panel">
+    <header class="panel-head"><h2>All users <span class="count">@Model.Users.Count</span></h2></header>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Name</th><th>Email</th><th>Joined (UTC)</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+            @foreach (var u in Model.Users)
+            {
+                var self = u.Id == Model.CurrentUserId;
+                <tr>
+                    <td class="fw-semibold">@u.DisplayName @if (self) { <span class="fw-normal text-body-secondary">(you)</span> }</td>
+                    <td>@u.Email</td>
+                    <td class="text-nowrap">@u.CreatedAt.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (u.IsAdmin) { <span class="badge bg-primary-subtle text-primary">Admin</span> }
+                        @if (u.IsLocked) { <span class="badge bg-danger-subtle text-danger-emphasis">Locked</span> }
+                        @if (!u.EmailConfirmed) { <span class="badge bg-warning-subtle text-warning-emphasis">Email not confirmed</span> }
+                    </td>
+                    <td class="text-end">
+                        @if (!self)
+                        {
+                            <div class="d-inline-flex gap-1">
+                                <form method="post" asp-page-handler="ToggleAdmin" asp-route-id="@u.Id">
+                                    <button type="submit" class="btn btn-sm btn-quiet text-nowrap" aria-label="@(u.IsAdmin ? "Remove admin" : "Make admin"): @u.DisplayName">@(u.IsAdmin ? "Remove admin" : "Make admin")</button>
+                                </form>
+                                <form method="post" asp-page-handler="Lock" asp-route-id="@u.Id">
+                                    <input type="hidden" name="locked" value="@(u.IsLocked ? "false" : "true")" />
+                                    <button type="submit" class="btn btn-sm btn-quiet @(u.IsLocked ? "" : "btn-quiet-danger")" aria-label="@(u.IsLocked ? "Unlock" : "Lock") @u.DisplayName">@(u.IsLocked ? "Unlock" : "Lock")</button>
+                                </form>
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
