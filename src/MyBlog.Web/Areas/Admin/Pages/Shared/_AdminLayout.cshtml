@@ -16,6 +16,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Admin</title>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
     <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     @await RenderSectionAsync("Head", required: false)
@@ -34,17 +35,18 @@
                 @foreach (var item in menu)
                 {
                     <a class="admin-link" asp-area="Admin" asp-page="@item.Page" aria-current="@(current.StartsWith(item.Section) ? "page" : null)">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@item.Icon" /></svg>@item.Label
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@item.Icon" /></svg>@item.Label
                     </a>
                 }
             </nav>
+            <partial name="_ThemeToggle" model='"admin-link"' />
             <div class="admin-account"><partial name="_LoginPartial" /></div>
         </div>
     </div>
     <div class="admin-content">
         <header class="admin-top">
             <button type="button" class="btn btn-quiet d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#adminMenu" aria-controls="adminMenu" aria-label="Open menu">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
             <h1>@ViewData["Title"]</h1>
             <a class="btn btn-quiet" asp-area="" asp-page="/Index">View site</a>

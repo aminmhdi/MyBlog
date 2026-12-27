@@ -1,19 +1,22 @@
 // Dashboard charts. Colors: validated categorical slots 1-3 (blue, orange, aqua); the daily table carries the same data.
-document.fonts.ready.then(function () { // canvas text is drawn once, so wait for the web font
+function drawCharts() {
     const el = document.getElementById('stats-data');
     if (!el || !window.Chart) return;
     const data = JSON.parse(el.textContent);
-    const [blue, orange, aqua] = ['#3d55d6', '#f47230', '#00b894'];
+    const css = getComputedStyle(document.documentElement);
+    const [blue, orange, aqua, text, muted, grid, surface] =
+        ['--chart-1', '--chart-2', '--chart-3', '--navy', '--slate', '--line', '--surface'].map((name) => css.getPropertyValue(name).trim());
+    Object.values(Chart.instances).forEach((chart) => chart.destroy());
 
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.font.size = 13;
-    Chart.defaults.color = '#52687c';
-    Chart.defaults.borderColor = '#e6ebf0';
+    Chart.defaults.color = muted;
+    Chart.defaults.borderColor = grid;
     Chart.defaults.maintainAspectRatio = false;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
     Chart.defaults.plugins.legend.align = 'start';
     Chart.defaults.plugins.legend.labels.boxWidth = 12;
-    Chart.defaults.plugins.tooltip.backgroundColor = '#16203a';
+    Object.assign(Chart.defaults.plugins.tooltip, { backgroundColor: text, titleColor: surface, bodyColor: surface });
     Chart.defaults.plugins.tooltip.padding = 10;
 
     const axes = (stacked) => ({
@@ -26,7 +29,7 @@ document.fonts.ready.then(function () { // canvas text is drawn once, so wait fo
     });
     const bar = (label, values, color) => ({
         label, data: values, backgroundColor: color, borderRadius: 4, borderSkipped: 'start',
-        borderColor: '#ffffff', borderWidth: 1, maxBarThickness: 24,
+        borderColor: surface, borderWidth: 1, maxBarThickness: 24,
     });
 
     new Chart(document.getElementById('chart-visits'), {
@@ -49,4 +52,6 @@ document.fonts.ready.then(function () { // canvas text is drawn once, so wait fo
         },
         options: { interaction: { mode: 'index', intersect: false }, scales: axes(true) },
     });
-});
+}
+document.fonts.ready.then(drawCharts); // canvas text is drawn once, so wait for the web font
+document.addEventListener('themechange', drawCharts);
