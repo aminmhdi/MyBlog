@@ -19,7 +19,8 @@ public static class DbSeeder
         if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword)) return;
 
         var users = sp.GetRequiredService<UserManager<User>>();
-        if (await users.FindByEmailAsync(adminEmail) is not null) return;
+        // By username, not email: the admin can change their email, and CreateAsync rejects a taken username.
+        if (await users.FindByNameAsync(adminEmail) is not null) return;
 
         var admin = new User
         {
