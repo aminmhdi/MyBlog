@@ -12,6 +12,8 @@
             @foreach (var u in Model.Users)
             {
                 var self = u.Id == Model.CurrentUserId;
+                var losses = u.PostCount == 0 ? "account, comments, reactions and ratings"
+                    : $"account, comments, reactions, ratings and {u.PostCount} {(u.PostCount == 1 ? "post" : "posts")}, including everyone's comments on {(u.PostCount == 1 ? "that post" : "those posts")}";
                 <tr>
                     <td class="fw-semibold">@u.DisplayName @if (self) { <span class="fw-normal text-body-secondary">(you)</span> }</td>
                     <td>@u.Email</td>
@@ -31,6 +33,10 @@
                                 <form method="post" asp-page-handler="Lock" asp-route-id="@u.Id">
                                     <input type="hidden" name="locked" value="@(u.IsLocked ? "false" : "true")" />
                                     <button type="submit" class="btn btn-sm btn-quiet @(u.IsLocked ? "" : "btn-quiet-danger")" aria-label="@(u.IsLocked ? "Unlock" : "Lock") @u.DisplayName">@(u.IsLocked ? "Unlock" : "Lock")</button>
+                                </form>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@u.Id" onsubmit="return confirm(this.dataset.confirm)"
+                                      data-confirm="Delete @u.DisplayName (@u.Email)? This permanently removes their @losses. This can't be undone.">
+                                    <button type="submit" class="btn btn-sm btn-quiet btn-quiet-danger" aria-label="Delete @u.DisplayName">Delete</button>
                                 </form>
                             </div>
                         }
