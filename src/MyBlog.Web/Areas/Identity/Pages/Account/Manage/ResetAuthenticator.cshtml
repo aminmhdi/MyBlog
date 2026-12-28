@@ -1,0 +1,15 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal.ResetAuthenticatorModel
+@{
+    ViewData["Title"] = "Reset authenticator key";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<div class="alert alert-warning">
+    <strong>This turns two-factor off.</strong> Your app's codes for this site stop working, and you'll get a new key to set it up again.
+</div>
+<form id="reset-authenticator-form" method="post">
+    <button class="btn btn-danger" type="submit">Reset key</button>
+    <a class="btn btn-link" asp-page="./TwoFactorAuthentication">Cancel</a>
+</form>

@@ -1,0 +1,19 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.LogoutModel
+@{
+    var signedIn = User.Identity!.IsAuthenticated;
+    ViewData["Title"] = signedIn ? "Sign out" : "You're signed out";
+}
+
+@if (signedIn)
+{
+    <p class="account-lead">You'll need your password to sign in again.</p>
+    <form asp-page="./Logout" asp-route-returnUrl="@Url.Page("/Index", new { area = "" })" method="post">
+        <button type="submit" class="btn btn-primary">Sign out</button>
+    </form>
+}
+else
+{
+    <p class="account-lead">See you next time.</p>
+    <a class="btn btn-primary" asp-area="" asp-page="/Index">Go to the home page</a>
+}

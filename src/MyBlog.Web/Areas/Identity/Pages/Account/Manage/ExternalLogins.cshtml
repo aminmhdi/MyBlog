@@ -1,0 +1,36 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal.ExternalLoginsModel
+@{
+    ViewData["Title"] = "Connected accounts";
+    ViewData["ActivePage"] = ManageNavPages.ExternalLogins;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<p>Sign in with an account you already have, without typing a password here.</p>
+@foreach (var login in Model.CurrentLogins ?? [])
+{
+    <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+        <span><strong>@login.ProviderDisplayName</strong> is connected</span>
+        @if (Model.ShowRemoveButton)
+        {
+            <form asp-page-handler="RemoveLogin" method="post">
+                <input name="LoginProvider" value="@login.LoginProvider" type="hidden" />
+                <input name="ProviderKey" value="@login.ProviderKey" type="hidden" />
+                <button type="submit" class="btn btn-outline-danger">Disconnect<span class="visually-hidden"> @login.ProviderDisplayName</span></button>
+            </form>
+        }
+    </div>
+}
+@if (Model.CurrentLogins?.Count > 0 && !Model.ShowRemoveButton)
+{
+    <p class="text-body-secondary">This is your only way to sign in. <a asp-page="./SetPassword">Add a password</a> before you disconnect it.</p>
+}
+@if (Model.OtherLogins?.Count > 0)
+{
+    <form id="link-login-form" asp-page-handler="LinkLogin" method="post">
+        @foreach (var provider in Model.OtherLogins)
+        {
+            <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name">Connect @provider.DisplayName</button>
+        }
+    </form>
+}

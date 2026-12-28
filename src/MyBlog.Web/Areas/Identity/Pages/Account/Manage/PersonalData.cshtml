@@ -1,0 +1,17 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal.PersonalDataModel
+@{
+    ViewData["Title"] = "Your data";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<h3>Download your data</h3>
+<p>Get your account details as a JSON file.</p>
+<form id="download-data" asp-page="DownloadPersonalData" method="post">
+    <button class="btn btn-primary" type="submit">Download</button>
+</form>
+<div class="account-part">
+    <h3>Delete your account</h3>
+    <p>Your account, comments, reactions and ratings are removed for good.</p>
+    <a asp-page="DeletePersonalData" class="btn btn-outline-danger">Delete account</a>
+</div>

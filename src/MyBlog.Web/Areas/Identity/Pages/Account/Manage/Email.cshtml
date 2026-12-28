@@ -1,0 +1,27 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal.EmailModel
+@{
+    ViewData["Title"] = "Email";
+    ViewData["ActivePage"] = ManageNavPages.Email;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<form id="email-form" method="post">
+    <div asp-validation-summary="ModelOnly" class="account-error" role="alert"></div>
+    <div class="mb-4">
+        <div class="form-label">Current email</div>
+        <div>@Model.Email</div>
+        @if (!Model.IsEmailConfirmed)
+        {
+            <p class="mt-2 mb-0">This address isn't confirmed yet.
+                <button type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link p-0 align-baseline">Send a confirmation link</button></p>
+        }
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.NewEmail" class="form-label"></label>
+        <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" aria-describedby="new-email-help" />
+        <div id="new-email-help" class="form-text">We'll send a link to the new address. Your email changes when you open it.</div>
+        <span asp-validation-for="Input.NewEmail"></span>
+    </div>
+    <button type="submit" asp-page-handler="ChangeEmail" class="btn btn-primary">Change email</button>
+</form>

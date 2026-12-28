@@ -1,0 +1,13 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal.GenerateRecoveryCodesModel
+@{
+    ViewData["Title"] = "Create new recovery codes";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<p>You'll get ten new codes, and any old ones stop working. Your authenticator app isn't affected.</p>
+<form method="post">
+    <button class="btn btn-primary" type="submit">Create new codes</button>
+    <a class="btn btn-link" asp-page="./TwoFactorAuthentication">Cancel</a>
+</form>

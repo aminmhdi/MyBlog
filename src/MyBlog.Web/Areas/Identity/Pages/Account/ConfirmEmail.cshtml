@@ -1,0 +1,17 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.ConfirmEmailModel
+@{
+    var failed = Model.StatusMessage?.StartsWith("Error") ?? true;
+    ViewData["Title"] = failed ? "Email not confirmed" : "Email confirmed";
+}
+
+@if (failed)
+{
+    <p class="account-lead">This link has expired or isn't complete. Send yourself a new one.</p>
+    <a class="btn btn-primary" asp-page="./ResendEmailConfirmation">Get a new link</a>
+}
+else
+{
+    <p class="account-lead">Your account is ready to use.</p>
+    <a class="btn btn-primary" asp-page="./Login">Sign in</a>
+}

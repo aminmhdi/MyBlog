@@ -1,0 +1,56 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal.TwoFactorAuthenticationModel
+@{
+    ViewData["Title"] = "Two-factor authentication";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<p>After your password, you also enter a code from an app on your phone. Someone who learns your password still can't sign in.</p>
+@if (!Model.Is2faEnabled)
+{
+    <p><strong>It's off.</strong></p>
+    <a class="btn btn-primary" asp-page="./EnableAuthenticator">Set up two-factor</a>
+    @if (Model.HasAuthenticator)
+    {
+        <a class="btn btn-link" asp-page="./ResetAuthenticator">Reset authenticator key</a>
+    }
+}
+else
+{
+    <p><strong>It's on.</strong></p>
+    <div class="account-part">
+        <h3>Recovery codes</h3>
+        @if (Model.RecoveryCodesLeft <= 3)
+        {
+            <div class="alert alert-warning">
+                <strong>@(Model.RecoveryCodesLeft == 0 ? "You have no recovery codes left." : Model.RecoveryCodesLeft == 1 ? "You have 1 recovery code left." : $"You have {Model.RecoveryCodesLeft} recovery codes left.")</strong>
+                Without them, losing your phone means losing access to your account.
+            </div>
+        }
+        else
+        {
+            <p>You have @Model.RecoveryCodesLeft codes left. Each one signs you in once if you can't use your app.</p>
+        }
+        <a class="btn btn-outline-primary" asp-page="./GenerateRecoveryCodes">Create new codes</a>
+    </div>
+    <div class="account-part">
+        <h3>Authenticator app</h3>
+        <p>Show the key again to add it to another phone, or reset it if someone else may have seen it.</p>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" asp-page="./EnableAuthenticator">Show key</a>
+            <a class="btn btn-outline-danger" asp-page="./ResetAuthenticator">Reset key</a>
+        </div>
+    </div>
+    @if (Model.IsMachineRemembered)
+    {
+        <div class="account-part">
+            <h3>This browser</h3>
+            <p>You chose not to be asked for a code here.</p>
+            <form method="post"><button type="submit" class="btn btn-outline-primary">Ask for a code again</button></form>
+        </div>
+    }
+    <div class="account-part">
+        <a class="btn btn-outline-danger" asp-page="./Disable2fa">Turn off two-factor</a>
+    </div>
+}

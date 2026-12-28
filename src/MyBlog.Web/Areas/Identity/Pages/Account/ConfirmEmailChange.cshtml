@@ -1,0 +1,16 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.ConfirmEmailChangeModel
+@{
+    var failed = Model.StatusMessage?.StartsWith("Error") ?? true;
+    ViewData["Title"] = failed ? "Email not changed" : "Email changed";
+}
+
+@if (failed)
+{
+    <p class="account-lead">The link may have expired, or another account uses this address. You can request the change again in your settings.</p>
+}
+else
+{
+    <p class="account-lead">Use the new address the next time you sign in.</p>
+}
+<a class="btn btn-primary" asp-page="./Manage/Email">Go to email settings</a>

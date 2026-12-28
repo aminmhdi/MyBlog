@@ -1,0 +1,32 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal.EnableAuthenticatorModel
+@{
+    ViewData["Title"] = "Set up your authenticator app";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<ol class="account-steps">
+    <li>
+        Install an authenticator app on your phone, such as Microsoft Authenticator
+        (<a href="https://go.microsoft.com/fwlink/?Linkid=825072">Android</a>, <a href="https://go.microsoft.com/fwlink/?Linkid=825073">iPhone</a>)
+        or Google Authenticator
+        (<a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&amp;hl=en">Android</a>, <a href="https://itunes.apple.com/us/app/google-authenticator/id388497605?mt=8">iPhone</a>).
+    </li>
+    <li>
+        In the app, add an account, choose to enter a key by hand, and type this one. Spaces and capitals don't matter.
+        <div class="mt-2"><code class="account-code">@Model.SharedKey</code></div>
+    </li>
+    <li>
+        Enter the 6-digit code the app shows.
+        <form id="send-code" method="post" class="mt-2">
+            <div asp-validation-summary="ModelOnly" class="account-error" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Code" class="form-label">Code</label>
+                <input asp-for="Input.Code" class="form-control" inputmode="numeric" autocomplete="one-time-code" />
+                <span asp-validation-for="Input.Code"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Turn on two-factor</button>
+        </form>
+    </li>
+</ol>

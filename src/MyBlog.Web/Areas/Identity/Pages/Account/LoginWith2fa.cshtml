@@ -1,0 +1,26 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.LoginWith2faModel
+@{
+    ViewData["Title"] = "Enter your code";
+    // From the address, not Model.ReturnUrl: the page model leaves that empty after a failed attempt.
+    string? returnUrl = HttpContext.Request.Query["returnUrl"];
+}
+
+<p class="account-lead">Open your authenticator app and enter the 6-digit code for this site.</p>
+<form method="post">
+    <input asp-for="RememberMe" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="account-error" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.TwoFactorCode" class="form-label">Code</label>
+        <input asp-for="Input.TwoFactorCode" class="form-control" inputmode="numeric" autocomplete="one-time-code" autofocus />
+        <span asp-validation-for="Input.TwoFactorCode"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Input.RememberMachine" class="form-check-input" />
+        <label asp-for="Input.RememberMachine" class="form-check-label">Don't ask again in this browser</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Sign in</button>
+</form>
+<div class="account-links">
+    <p>No access to your app? <a asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@returnUrl">Use a recovery code</a></p>
+</div>

@@ -1,0 +1,35 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.LoginModel
+@{
+    ViewData["Title"] = "Sign in";
+    // From the address, not Model.ReturnUrl: the page model leaves that empty after a failed attempt.
+    string? returnUrl = HttpContext.Request.Query["returnUrl"];
+}
+
+<p class="account-lead">To comment, react and rate posts.</p>
+<form id="account" method="post">
+    <div asp-validation-summary="ModelOnly" class="account-error" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label">Email</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" />
+        <span asp-validation-for="Input.Email"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Password" class="form-label">Password</label>
+        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" />
+        <span asp-validation-for="Input.Password"></span>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <div class="form-check">
+            <input asp-for="Input.RememberMe" class="form-check-input" />
+            <label asp-for="Input.RememberMe" class="form-check-label">Keep me signed in</label>
+        </div>
+        <a asp-page="./ForgotPassword">Forgot password?</a>
+    </div>
+    <button type="submit" class="btn btn-primary">Sign in</button>
+</form>
+<partial name="_ExternalLogins" model="(Model.ExternalLogins, returnUrl)" />
+<div class="account-links">
+    <p>New here? <a asp-page="./Register" asp-route-returnUrl="@returnUrl">Create an account</a></p>
+    <p>No confirmation email? <a asp-page="./ResendEmailConfirmation">Get a new link</a></p>
+</div>

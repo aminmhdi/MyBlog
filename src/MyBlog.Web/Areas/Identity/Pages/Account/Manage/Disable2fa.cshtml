@@ -1,0 +1,16 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal.Disable2faModel
+@{
+    ViewData["Title"] = "Turn off two-factor";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<div class="alert alert-warning">
+    <strong>Your password alone will be enough to sign in.</strong> The key in your app stays valid if you turn two-factor on again.
+    If someone else may have seen it, <a asp-page="./ResetAuthenticator" class="alert-link">reset the key</a>.
+</div>
+<form method="post">
+    <button class="btn btn-danger" type="submit">Turn off two-factor</button>
+    <a class="btn btn-link" asp-page="./TwoFactorAuthentication">Cancel</a>
+</form>

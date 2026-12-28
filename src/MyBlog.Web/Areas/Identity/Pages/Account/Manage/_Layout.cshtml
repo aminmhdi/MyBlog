@@ -1,0 +1,15 @@
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+}
+<h1 class="account-title">Account settings</h1>
+<div class="account-settings">
+    <partial name="_ManageNav" />
+    <section class="surface">
+        <h2>@ViewData["Title"]</h2>
+        @RenderBody()
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

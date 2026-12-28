@@ -74,13 +74,35 @@ Edit `/opt/myblog/.env`, then apply it with `docker compose -f docker-compose.ym
 | `DOMAIN` | The only hostname Caddy serves. Point DNS at the server before changing it |
 | `DB_PASSWORD` | Only applied when the database is first created. To change it later, change the `sa` login in SQL Server first, then `.env` |
 | `Seed__AdminEmail`, `Seed__AdminPassword` | Create an admin at startup if no user has that email as username. The password needs upper and lower case, a digit and a symbol, or the app won't start. Change an existing admin's password on the site instead |
-| `Smtp__*` | Use port 587. New accounts must confirm by email, so sign-up depends on this |
+| `Smtp__*` | Outgoing email, see [Email](#email). New accounts must confirm by email, so sign-up depends on this |
 
 ## Cloudflare
 
 - The `A` record for `@` points to the server. `www` has no record, and Caddy isn't set up to serve it.
 - Keep the SSL/TLS mode on **Full (strict)**. **Flexible** causes an endless redirect, because Caddy redirects HTTP to HTTPS.
 - **Known issue:** while the proxy (orange cloud) is on, the app sees Cloudflare's addresses instead of visitors', so unique-visitor statistics are unreliable. Either switch the record to **DNS only**, which makes the server's IP public, or configure Caddy's `trusted_proxies` for Cloudflare.
+
+## Email
+
+The app sends sign-up confirmations and password resets over SMTP. The chosen provider is [Resend](https://resend.com): its free plan allows 100 emails a day and 3,000 a month.
+
+1. In Resend, add the domain `aminmohammadi.com` (EU region) and create the DNS records it lists in Cloudflare, as **DNS only** where Cloudflare offers that choice. Wait until the domain shows **Verified**.
+2. Create an API key with **Sending access** only. It's shown once.
+3. Set these lines in `/opt/myblog/.env`:
+
+   ```
+   Smtp__Host=smtp.resend.com
+   Smtp__Port=587
+   Smtp__UseSsl=true
+   Smtp__User=resend
+   Smtp__Password=<Resend API key>
+   Smtp__From=MyBlog <no-reply@aminmohammadi.com>
+   ```
+
+   `Smtp__User` is literally `resend`. The `From` address must use the verified domain.
+4. Run `docker compose -f docker-compose.yml up -d`, then sign up with a test address to check that the email arrives.
+
+The API key can send email as this domain. If it leaks, delete it in Resend, create a new one and update `.env`.
 
 ## Backups
 
@@ -99,6 +121,7 @@ Copy `backups/` off the server as well: the database and its backups are on the 
 | Cloudflare error 525 | The server has no certificate for the domain. Check `DOMAIN` in `.env`, run `up -d`, then read the `caddy` log. If the certificate still isn't issued, set the DNS record to **DNS only** and retry |
 | Error 502 | `web` is down or restarting. Read its log |
 | `Seeding admin failed: Passwords must have…` in the `web` log | `Seed__AdminPassword` is too weak. Fix it in `.env` and run `up -d` |
+| Sign-up fails or no confirmation email arrives | Check **Emails** in Resend and the `web` log, then the `Smtp__*` values. Once fixed, affected users can choose **Resend email confirmation** on the login page |
 | Site doesn't open by IP address | Expected. Caddy only serves `DOMAIN` |
 | `Permission denied (publickey)` | Wrong key or user. Use `ssh -i <key file> ubuntu@<server-ip>` |
 | `Host key verification failed` in the deploy job | The server or its IP changed. Update `SSH_KNOWN_HOSTS` and `SSH_TARGET` |
@@ -138,6 +161,6 @@ These weren't verified when this document was written. Tick them off or fix them
 - [ ] The server's IP is an Elastic IP. Otherwise it changes when the instance is stopped and started, which breaks DNS and deploys.
 - [ ] The daily backup job is scheduled, and backups are copied off the server.
 - [ ] A restore has been tested.
-- [ ] SMTP uses real settings, and a sign-up email arrives.
+- [ ] [Email](#email) is set up, and a sign-up email arrives. On 2026-12-28 the domain had no Resend DNS records yet.
 - [ ] The server has at least 4 GB RAM, and swap is on (`free -h`).
 - [ ] Cloudflare's SSL/TLS mode is **Full (strict)**.

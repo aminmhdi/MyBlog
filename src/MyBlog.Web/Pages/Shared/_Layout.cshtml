@@ -10,6 +10,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Amin Mohammadi</title>
+    <link rel="icon" href="~/favicon.ico" asp-append-version="true" />
     <script src="~/js/theme.js" asp-append-version="true"></script>
     <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2"
           crossorigin />
@@ -25,7 +26,7 @@
 
 <body class="d-flex flex-column min-vh-100">
     <header class="site-header mb-3">
-        <nav class="navbar navbar-expand-md py-2">
+        <nav class="navbar navbar-expand-lg py-2">
             <div class="container">
                 <a class="navbar-brand" asp-area="" asp-page="/Index"><img src="~/img/logo.gif" alt="Amin Mohammadi"
                                                                                width="170" height="43" /></a>
@@ -56,7 +57,7 @@
                                     <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-page="/Index">Admin</a></li>
                                 }
                             </ul>
-                            <form class="d-flex me-md-3 my-2 my-md-0" role="search" method="get" asp-area="" asp-page="/Index">
+                            <form class="d-flex me-lg-3 my-2 my-lg-0" role="search" method="get" asp-area="" asp-page="/Index">
                                 <input class="form-control form-control-sm" type="search" name="q" placeholder="Search posts"
                                        aria-label="Search posts" value="@Context.Request.Query["q"]" />
                             </form>

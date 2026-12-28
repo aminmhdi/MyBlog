@@ -1,0 +1,8 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Check your email";
+}
+
+<p class="account-lead">We sent a confirmation link to <strong class="text-break">@Model.Email</strong>. Open it to finish creating your account.</p>
+<div class="account-links"><p>No email after a few minutes? <a asp-page="./ResendEmailConfirmation">Get a new link</a></p></div>

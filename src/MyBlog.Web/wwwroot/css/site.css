@@ -135,10 +135,17 @@ a {
 .site-header .nav-link {
   color: var(--navy);
   font-weight: 500;
+  white-space: nowrap;
 }
 .site-header .nav-link:hover,
 .site-header .nav-link:focus {
   color: var(--ink);
+}
+
+.site-header #manage {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Home intro: the author, in their own blue. */
@@ -397,6 +404,179 @@ a {
   padding: 1.5rem;
 }
 
+/* Account: signed-out screens are one narrow panel; settings are a menu beside a panel. */
+.account {
+  max-width: 27rem;
+  margin: 2.5rem auto 0;
+  padding: 2rem;
+}
+.account h1 {
+  font-size: 1.75rem;
+  margin: 0 0 0.35rem;
+}
+.account-lead {
+  font-family: var(--serif);
+  color: var(--slate);
+  margin-bottom: 1.5rem;
+}
+.account .btn-primary,
+.account-provider {
+  width: 100%;
+  padding-block: 0.55rem;
+}
+.account-provider {
+  --bs-btn-border-color: var(--slate);
+  --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-hover-bg: var(--mist);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.account-provider + .account-provider {
+  margin-top: 0.5rem;
+}
+.account-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  color: var(--slate);
+}
+.account-or::before,
+.account-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.account-links {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 3px solid var(--sand);
+}
+.account-links p {
+  margin: 0 0 0.5rem;
+}
+.account-links p:last-child {
+  margin: 0;
+}
+
+.account-title {
+  font-size: 1.9rem;
+  margin: 1.5rem 0;
+  padding-bottom: 1.25rem;
+  border-bottom: 3px solid var(--sand);
+}
+.account-settings {
+  display: grid;
+  gap: 1.25rem;
+}
+.account-settings h2 {
+  font-size: 1.35rem;
+  margin-bottom: 1rem;
+}
+.account-settings h3 {
+  font-size: 1.05rem;
+}
+.account-settings .surface {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-settings .surface > * {
+  max-width: 34rem;
+}
+.account-part {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.account-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.15rem;
+  align-content: start;
+}
+.account-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  color: var(--navy);
+  font-weight: 500;
+  text-decoration: none;
+}
+.account-nav a:hover {
+  background: var(--surface);
+}
+.account-nav a[aria-current] {
+  background: var(--bs-primary-bg-subtle);
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (min-width: 768px) {
+  .account-settings {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .account-nav {
+    grid-template-columns: 1fr;
+  }
+  .account-settings .surface {
+    padding: 2rem;
+  }
+}
+.account-code {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+.account-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--mist);
+  border-radius: 6px;
+  list-style: none;
+}
+.account-steps > li {
+  margin-bottom: 1.25rem;
+  padding-left: 0.25rem;
+}
+:is(.account, .account-settings) :is(.form-control, .form-check-input:not(:checked)) {
+  background-color: var(--surface);
+  border-color: var(--slate);
+}
+:is(.account, .account-settings) .form-label {
+  font-weight: 500;
+}
+:is(.account, .account-settings) .form-control.input-validation-error {
+  border-color: var(--bs-form-invalid-border-color);
+}
+:is(.account, .account-settings) .field-validation-error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--bs-form-invalid-color);
+}
+:is(.account-error, .account-notice).validation-summary-errors {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 6px;
+  background: var(--bs-danger-bg-subtle);
+  color: var(--bs-danger-text-emphasis);
+}
+.account-notice.validation-summary-errors {
+  background: var(--bs-primary-bg-subtle);
+  color: var(--navy);
+}
+:is(.account-error, .account-notice) ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
 /* Footer */
 .site-footer {
   background: var(--surface);
@@ -428,7 +608,7 @@ html:not([data-bs-theme="dark"]) .when-dark {
   align-items: center;
   gap: 0.5rem;
 }
-@media (min-width: 768px) {
+@media (min-width: 992px) {
   /* icon only; the words stay for screen readers */
   .site-header #theme-toggle {
     padding: 0.5rem;
@@ -456,6 +636,10 @@ html:not([data-bs-theme="dark"]) .when-dark {
 [data-bs-theme="dark"] .btn-outline-secondary {
   --bs-btn-color: var(--slate);
   --bs-btn-disabled-color: var(--slate);
+}
+[data-bs-theme="dark"] .btn-outline-danger {
+  --bs-btn-color: #f1a1a8;
+  --bs-btn-border-color: #f1a1a8;
 }
 [data-bs-theme="dark"] .form-floating > :disabled ~ label {
   color: var(--slate);
