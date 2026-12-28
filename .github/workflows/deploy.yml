@@ -1,0 +1,29 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+concurrency: deploy
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_TARGET: ${{ secrets.SSH_TARGET }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519)
+          ssh "$SSH_TARGET" 'cd /opt/myblog && git pull --ff-only && docker compose -f docker-compose.yml up -d --build && docker image prune -f'
