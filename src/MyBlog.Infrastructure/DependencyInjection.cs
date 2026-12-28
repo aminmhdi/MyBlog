@@ -21,7 +21,12 @@ public static class DependencyInjection
         s.AddSingleton<LocalFileStorage>();
         s.AddSingleton<IFileStorage>(sp => sp.GetRequiredService<LocalFileStorage>());
         s.AddSingleton<IDailySalt, DailySalt>();
-        s.AddTransient<IEmailSender, SmtpEmailSender>();
+        switch (config["Email:Provider"]?.ToLowerInvariant())
+        {
+            case null or "" or "smtp": s.AddTransient<IEmailSender, SmtpEmailSender>(); break;
+            case "resend": s.AddHttpClient<IEmailSender, ResendEmailSender>(); break;
+            default: throw new InvalidOperationException($"Email:Provider must be Smtp or Resend, not '{config["Email:Provider"]}'.");
+        }
         return s;
     }
 }

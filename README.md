@@ -36,7 +36,7 @@ Running the live site (automatic deploys, settings, troubleshooting, rebuilding)
 2. Copy the project to the server. Create `.env` from `.env.example` with:
    - the real `DOMAIN`
    - strong passwords
-   - your SMTP provider's settings
+   - your email settings: an SMTP provider or Resend's API (`Email__Provider`)
 3. Start **without** the dev override:
 
    ```bash
@@ -81,6 +81,6 @@ docker compose -f docker-compose.yml start web
 |---|---|
 | `src/MyBlog.Domain` | Entities and enums |
 | `src/MyBlog.Application` | Business rules: posts, categories, comments, engagement, images, statistics |
-| `src/MyBlog.Infrastructure` | EF Core + migrations, Identity seeding, SMTP email, file storage |
+| `src/MyBlog.Infrastructure` | EF Core + migrations, Identity seeding, email (SMTP or Resend API), file storage |
 | `src/MyBlog.Web` | Razor Pages: public site, `Areas/Admin`, Identity pages |
 | `tests/MyBlog.Application.Tests` | xUnit tests (SQLite in-memory) |

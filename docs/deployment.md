@@ -61,7 +61,10 @@ docker compose -f docker-compose.yml ps                       # all three should
 docker compose -f docker-compose.yml logs --tail 50 web       # app log
 docker compose -f docker-compose.yml logs --tail 50 caddy     # HTTPS and proxy log
 docker compose -f docker-compose.yml restart web
+docker compose -f docker-compose.yml logs web | grep -A 40 '<reference>'   # full exception behind an error page
 ```
+
+The error page shows visitors a short message and a reference, never the exception itself.
 
 Requests for paths such as `/.env` or `/.git/config` in the logs come from bots that scan every public site.
 
@@ -74,7 +77,7 @@ Edit `/opt/myblog/.env`, then apply it with `docker compose -f docker-compose.ym
 | `DOMAIN` | The only hostname Caddy serves. Point DNS at the server before changing it |
 | `DB_PASSWORD` | Only applied when the database is first created. To change it later, change the `sa` login in SQL Server first, then `.env` |
 | `Seed__AdminEmail`, `Seed__AdminPassword` | Create an admin at startup if no user has that email as username. The password needs upper and lower case, a digit and a symbol, or the app won't start. Change an existing admin's password on the site instead |
-| `Smtp__*` | Outgoing email, see [Email](#email). New accounts must confirm by email, so sign-up depends on this |
+| `Email__Provider`, `Resend__ApiKey`, `Smtp__*` | Outgoing email, see [Email](#email). New accounts must confirm by email, so sign-up depends on this |
 
 ## Cloudflare
 
@@ -84,25 +87,34 @@ Edit `/opt/myblog/.env`, then apply it with `docker compose -f docker-compose.ym
 
 ## Email
 
-The app sends sign-up confirmations and password resets over SMTP. The chosen provider is [Resend](https://resend.com): its free plan allows 100 emails a day and 3,000 a month.
+The app sends sign-up confirmations and password resets over SMTP or through Resend's HTTP API, as set by `Email__Provider`. The chosen provider is [Resend](https://resend.com): its free plan allows 100 emails a day and 3,000 a month.
 
 1. In Resend, add the domain `aminmohammadi.com` (EU region) and create the DNS records it lists in Cloudflare, as **DNS only** where Cloudflare offers that choice. Wait until the domain shows **Verified**.
 2. Create an API key with **Sending access** only. It's shown once.
-3. Set these lines in `/opt/myblog/.env`:
+3. Set these lines in `/opt/myblog/.env`. With both groups filled in, changing `Email__Provider` is all it takes to switch:
 
    ```
+   # Smtp or Resend. Smtp when missing; the app doesn't start with any other value.
+   Email__Provider=Resend
+
+   # Used by both
+   Smtp__From=MyBlog <no-reply@aminmohammadi.com>
+
+   # Used by Resend (HTTP API)
+   Resend__ApiKey=<Resend API key>
+
+   # Used by Smtp
    Smtp__Host=smtp.resend.com
    Smtp__Port=587
    Smtp__UseSsl=true
    Smtp__User=resend
    Smtp__Password=<Resend API key>
-   Smtp__From=MyBlog <no-reply@aminmohammadi.com>
    ```
 
    `Smtp__User` is literally `resend`. The `From` address must use the verified domain.
 4. Run `docker compose -f docker-compose.yml up -d`, then sign up with a test address to check that the email arrives.
 
-The API key can send email as this domain. If it leaks, delete it in Resend, create a new one and update `.env`.
+The API key can send email as this domain. If it leaks, delete it in Resend, create a new one and update `.env` (`Resend__ApiKey` and `Smtp__Password`).
 
 ## Backups
 
@@ -121,7 +133,7 @@ Copy `backups/` off the server as well: the database and its backups are on the 
 | Cloudflare error 525 | The server has no certificate for the domain. Check `DOMAIN` in `.env`, run `up -d`, then read the `caddy` log. If the certificate still isn't issued, set the DNS record to **DNS only** and retry |
 | Error 502 | `web` is down or restarting. Read its log |
 | `Seeding admin failed: Passwords must have…` in the `web` log | `Seed__AdminPassword` is too weak. Fix it in `.env` and run `up -d` |
-| Sign-up fails or no confirmation email arrives | Check **Emails** in Resend and the `web` log, then the `Smtp__*` values. Once fixed, affected users can choose **Resend email confirmation** on the login page |
+| Sign-up fails or no confirmation email arrives | Check **Emails** in Resend and the `web` log, then the [email settings](#email). Once fixed, affected users can choose **Resend email confirmation** on the login page |
 | Site doesn't open by IP address | Expected. Caddy only serves `DOMAIN` |
 | `Permission denied (publickey)` | Wrong key or user. Use `ssh -i <key file> ubuntu@<server-ip>` |
 | `Host key verification failed` in the deploy job | The server or its IP changed. Update `SSH_KNOWN_HOSTS` and `SSH_TARGET` |

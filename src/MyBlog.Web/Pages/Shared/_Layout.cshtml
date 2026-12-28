@@ -76,15 +76,16 @@
 
             <footer class="site-footer py-4 mt-5 small">
                 <div class="container d-flex flex-wrap gap-3 justify-content-between align-items-center">
-                    <span>&copy; @DateTime.UtcNow.Year Amin Mohammadi</span>
-                    <a asp-area="" asp-page="/Privacy">Privacy</a>
-                </div>
-            </footer>
+                    <span>&copy; @DateTime.UtcNow.Year. All rights reserved. Posts may not be republished without
+                        permission.</span>
+                        <a asp-area="" asp-page="/Privacy">Privacy</a>
+                    </div>
+                </footer>
 
-            <script src="~/lib/jquery/dist/jquery.min.js"></script>
-            <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-            <script src="~/js/site.js" asp-append-version="true"></script>
-            @await RenderSectionAsync("Scripts", required: false)
-        </body>
+                <script src="~/lib/jquery/dist/jquery.min.js"></script>
+                <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+                <script src="~/js/site.js" asp-append-version="true"></script>
+                @await RenderSectionAsync("Scripts", required: false)
+            </body>
 
-    </html>
+        </html>

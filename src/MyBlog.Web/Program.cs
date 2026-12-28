@@ -68,7 +68,18 @@ await InitializeDatabaseAsync(app);
 app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error");
+    // Not UseExceptionHandler("/Error"): that signs the user in again, which reads the database that may have just failed.
+    app.UseExceptionHandler(error =>
+    {
+        error.Use((context, next) =>
+        {
+            context.Request.Path = "/Error";
+            context.Request.Method = HttpMethods.Get; // so OnGet also runs when a form post failed
+            return next(context);
+        });
+        error.UseRouting();
+        error.UseEndpoints(e => e.MapRazorPages()); // a branch has its own, empty route table
+    });
     app.UseHsts();
 }
 

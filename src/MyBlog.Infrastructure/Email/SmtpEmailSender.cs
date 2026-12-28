@@ -3,12 +3,25 @@ using MailKit.Security;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Configuration;
 using MimeKit;
+using MyBlog.Application.Common;
 
 namespace MyBlog.Infrastructure.Email;
 
 public class SmtpEmailSender(IConfiguration config) : IEmailSender
 {
     public async Task SendEmailAsync(string email, string subject, string htmlMessage)
+    {
+        try
+        {
+            await SendAsync(email, subject, htmlMessage);
+        }
+        catch (Exception ex)
+        {
+            throw new EmailSendException(ex); // lets the error page say that the email failed
+        }
+    }
+
+    private async Task SendAsync(string email, string subject, string htmlMessage)
     {
         var smtp = config.GetSection("Smtp");
         var message = new MimeMessage();

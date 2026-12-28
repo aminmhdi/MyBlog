@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MyBlog.Application.Stats;
@@ -18,7 +19,8 @@ public class VisitTrackingFilter(IStatsService stats, ILogger<VisitTrackingFilte
         var http = context.HttpContext;
         var path = http.Request.Path;
         if (!HttpMethods.IsGet(http.Request.Method) || executed.Exception is not null || executed.Result is not PageResult
-            || context.ActionDescriptor.AreaName is not null) // Admin and Identity pages
+            || context.ActionDescriptor.AreaName is not null // Admin and Identity pages
+            || http.Features.Get<IExceptionHandlerFeature>() is not null) // the error page
             return;
 
         var ua = http.Request.Headers.UserAgent.ToString();

@@ -1,20 +1,24 @@
-using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using MyBlog.Application.Common;
 
 namespace MyBlog.Web.Pages;
 
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 [IgnoreAntiforgeryToken]
-public class ErrorModel : PageModel
+public class ErrorModel(ILogger<ErrorModel> log) : PageModel
 {
-    public string? RequestId { get; set; }
+    public string Message { get; private set; } = "";
 
-    public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+    /// <summary>Shown to the visitor and written to the log, to find the full exception.</summary>
+    public string Reference => HttpContext.TraceIdentifier;
 
     public void OnGet()
     {
-        RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+        var failure = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+        Message = ErrorMessage.For(failure?.Error);
+        if (failure is not null)
+            log.LogError(failure.Error, "Reference {Reference}: {Path} failed", Reference, failure.Path);
     }
 }
-
