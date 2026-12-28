@@ -19,6 +19,13 @@ builder.Services.AddInfrastructure(config);
 builder.Services.AddDefaultIdentity<User>(o => o.SignIn.RequireConfirmedAccount = true)
     .AddRoles<Role>()
     .AddEntityFrameworkStores<AppDbContext>();
+// The default Identity UI hard-codes these to /Identity/Account/...
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.LoginPath = "/Account/Login";
+    o.LogoutPath = "/Account/Logout";
+    o.AccessDeniedPath = "/Account/AccessDenied";
+});
 // Re-check sign-ins every minute so locking a user or changing their role applies quickly (default is 30 minutes).
 builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
 
@@ -35,7 +42,16 @@ if (config["DataProtection:KeysPath"] is { Length: > 0 } keysPath)
     builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath)).SetApplicationName("MyBlog");
 
 builder.Services.AddAuthorizationBuilder().AddPolicy("AdminOnly", p => p.RequireRole(DbSeeder.AdminRole));
-builder.Services.AddRazorPages(o => o.Conventions.AuthorizeAreaFolder("Admin", "/", "AdminOnly"))
+builder.Services.AddRazorPages(o =>
+    {
+        o.Conventions.AuthorizeAreaFolder("Admin", "/", "AdminOnly");
+        // Serve /Identity/Account/... at /Account/...
+        o.Conventions.AddAreaFolderRouteModelConvention("Identity", "/Account", page =>
+        {
+            foreach (var route in page.Selectors.Select(s => s.AttributeRouteModel!))
+                route.Template = route.Template!["Identity/".Length..];
+        });
+    })
     .AddMvcOptions(o => o.Filters.Add<VisitTrackingFilter>());
 
 builder.Services.Configure<ForwardedHeadersOptions>(o =>

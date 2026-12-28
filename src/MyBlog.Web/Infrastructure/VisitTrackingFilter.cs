@@ -18,7 +18,7 @@ public class VisitTrackingFilter(IStatsService stats, ILogger<VisitTrackingFilte
         var http = context.HttpContext;
         var path = http.Request.Path;
         if (!HttpMethods.IsGet(http.Request.Method) || executed.Exception is not null || executed.Result is not PageResult
-            || path.StartsWithSegments("/Admin") || path.StartsWithSegments("/Identity"))
+            || context.ActionDescriptor.AreaName is not null) // Admin and Identity pages
             return;
 
         var ua = http.Request.Headers.UserAgent.ToString();

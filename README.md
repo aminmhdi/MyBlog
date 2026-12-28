@@ -30,6 +30,8 @@ Tests: `dotnet test`
 
 ## Deploy to your server
 
+Running the live site (automatic deploys, settings, troubleshooting, rebuilding): [docs/deployment.md](docs/deployment.md)
+
 1. Point your domain's DNS at the server. Open ports 80 and 443.
 2. Copy the project to the server. Create `.env` from `.env.example` with:
    - the real `DOMAIN`
