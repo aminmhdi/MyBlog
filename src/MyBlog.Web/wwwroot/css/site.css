@@ -235,7 +235,7 @@ a {
   font-size: clamp(1.5rem, 2vw, 2.5rem);
   font-weight: 700;
   line-height: 1.05;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.1rem;
 }
 .intro p {
   font-family: var(--serif);
@@ -677,6 +677,31 @@ a {
 .site-footer img {
   height: 26px;
   width: auto;
+}
+
+/* Social profiles: named under the home intro, icons only in the footer. */
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 -0.35rem; /* lines the first icon up with the text above it */
+}
+.social-links a {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--slate);
+  text-decoration: none;
+}
+.social-links a:hover {
+  color: var(--ink);
+}
+.intro .social-links {
+  margin-top: 0.1rem;
 }
 
 /* Line icons and the light/dark button */

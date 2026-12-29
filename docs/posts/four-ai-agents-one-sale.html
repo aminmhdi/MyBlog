@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Post draft: Four AI agents, twenty orders, one sale</title>
+<style>
+  body { font: 1.1rem/1.7 Georgia, serif; max-width: 72ch; margin: 2rem auto; padding: 0 1rem; }
+  pre { background: #16203a; color: #e6ecf5; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: .85rem; }
+  aside { font: 1rem/1.5 system-ui, sans-serif; border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin-bottom: 2rem; }
+</style>
+</head>
+<body>
+<aside>
+  <p><strong>Title:</strong> Four AI agents, twenty orders, one sale</p>
+  <p><strong>Summary:</strong> I built a team of AI agents to run sales for a fictional paper company. The stock was there, but they hardly sold any of it. Here's what went wrong and what I'd change.</p>
+  <p><strong>Category:</strong> AI</p>
+  <p><strong>Tags:</strong> Python, AI agents, smolagents</p>
+  <button type="button" onclick="getSelection().selectAllChildren(post); document.execCommand('copy')">Copy post body</button>
+</aside>
+
+<article id="post">
+<p>I built a small sales team out of AI agents for a fictional business, Beaver's Choice Paper Company. It reads a customer's request, checks the stock, prices the order and records the sale. Then I ran twenty sample orders through it. The final version recorded one sale, at the wrong price.</p>
+<p>The company had paper to sell. The mistakes happened between the language model and the database, and they're easy to make in any project like this. Here's how the system works, where it failed, and what I'd change.</p>
+
+<h2>How it works</h2>
+<p>This was a course project. The course supplied the database functions, the customer requests and the loop that runs them. My part was the agents, their instructions and the tools they use.</p>
+<pre>Customer request
+  ↓
+Orchestrator     reads the request, hands out the work, writes the reply
+  ├─ Inventory   checks what's in stock
+  ├─ Quoting     looks up prices and past quotes, applies discounts
+  └─ Sales       records the sale, estimates delivery</pre>
+<p>The agents are built with <a href="https://huggingface.co/docs/smolagents/index">smolagents</a>, a Python library from Hugging Face, and run on GPT-4o mini. They reach the database through tools, which are ordinary Python functions the model is allowed to call:</p>
+<pre>@tool
+def check_item_stock(item_name: str, as_of_date: str) -> str:
+    """Check the stock level of a specific item as of a given date,
+    along with its reorder status."""</pre>
+<p>Stock levels come from a list of transactions in SQLite: everything bought up to a date, minus everything sold. The opening stock is generated from a fixed random seed, so it's the same on every run. That makes it possible to compare what the agents said with what was really on the shelf.</p>
+
+<h2>Two versions, twenty orders each</h2>
+<p>In the first version, the orchestrator had all eight tools and did everything itself. In the second, it had no tools and had to delegate to the three specialists. That's the tidier design, but it didn't sell more:</p>
+<ul>
+<li><strong>One agent with every tool:</strong> two orders brought in money, $180.55 in total.</li>
+<li><strong>An orchestrator and three specialists:</strong> one order, $76.</li>
+</ul>
+<p>This doesn't prove that one agent beats four. I have one run of each, the model doesn't answer the same way twice, and I'd also changed how items are looked up in between. The first version wasn't reliable either: it told its very first customer that everything was in stock and gave delivery dates, but never recorded a sale. What the numbers do show is that splitting the work up didn't fix anything by itself.</p>
+
+<h2>What went wrong</h2>
+<h3>Full shelves, reported as empty</h3>
+<p>One customer asked the second version for 500 sheets of glossy paper and 300 sheets of cardstock. There were 587 and 595 in stock. The reply said both had run out and needed reordering.</p>
+<p>Another reply holds a clue. It said the items were unavailable "as of October 10, 2023", although the order was from April 2025. The opening stock is dated 1 January 2025, so look what happens when the tool gets a date before that:</p>
+<pre>check_item_stock("Cardstock", "2025-04-08")
+Cardstock: 595 units (Unit Price: $0.15) - Stock sufficient
+
+check_item_stock("Cardstock", "2023-10-10")
+Cardstock: 0 units (Unit Price: $0.15) - REORDER NEEDED</pre>
+<p>A specialist doesn't see the customer's message, only what the orchestrator passes on. If the orchestrator leaves out the date, the inventory agent has to make one up. I don't have the step-by-step logs to prove that this is behind every refusal, but a wrong date would produce exactly these answers.</p>
+
+<h3>Almost the right name</h3>
+<p>Customers ask for "A4 glossy paper". The catalogue calls it "Glossy paper". The lookup ignores upper and lower case but nothing else, so the longer name comes back as "not found in inventory records". I'd told the orchestrator to translate requests into catalogue names, and sometimes it did.</p>
+
+<h3>Sums done by a language model</h3>
+<p>The discount rule was one of the quoting agent's instructions: 5% off orders over $500 and 10% off orders over $1,000. A $145 order was quoted with 10% off. An order of exactly $500 got 5%.</p>
+<p>The one sale has the same problem. The customer was sold 200 sheets of coloured paper, worth $20 at list price, and the database shows $76. The numbers fit one explanation: all three items on the order came to $80, the agent took off 5% that didn't apply, and it booked the whole amount against the only item it sold.</p>
+
+<h3>And a bug of my own</h3>
+<p>Not everything was the model's fault. The tool that records a sale expects <code>sale_price</code> to be the total for the line, and then does this:</p>
+<pre>total_sale_value = quantity * sale_price</pre>
+<p>So when the first version sold 95 sheets of cardstock for $14.25, the database got the right amount, but the confirmation said $1,353.75. The agent passed that figure straight on to the customer. A model has no reason to doubt what a tool tells it, so a small mistake in a message becomes a wrong answer.</p>
+
+<h2>What I'd change</h2>
+<p>None of this is in the repository yet, but it's the order I'd do it in:</p>
+<ol>
+<li><strong>Set the date in code.</strong> The program already knows when the order came in. The model shouldn't have to pass it along.</li>
+<li><strong>Do the sums in Python.</strong> The model picks the items and quantities, and a function works out the price.</li>
+<li><strong>Make a failed lookup useful.</strong> Instead of "not found", return the closest names in the catalogue, so the agent can try again.</li>
+<li><strong>Compare replies with the database.</strong> If a reply says an order went through and there's no transaction, the test should fail. My evaluation saved the replies and the balance side by side, but nothing checked that they agreed.</li>
+<li><strong>Keep the logs.</strong> With every tool call saved, the wrong date would take minutes to confirm.</li>
+</ol>
+<p>The second one is only a few lines:</p>
+<pre>PRICES = {item["item_name"]: item["unit_price"] for item in paper_supplies}
+
+def order_total(lines):
+    subtotal = sum(PRICES[name] * quantity for name, quantity in lines)
+    discount = 0.10 if subtotal > 1000 else 0.05 if subtotal > 500 else 0
+    return round(subtotal * (1 - discount), 2)</pre>
+
+<h2>What I take from it</h2>
+<p>The model was good at the parts that need language: reading an untidy request and writing a polite reply. It was unreliable with dates, exact names and money, which ordinary code handles well. Next time I'd draw that line first, and only then decide how many agents I need.</p>
+<p>The code, the sample orders and the replies from the second version are <a href="https://github.com/aminmhdi/Beavers-Choice-Paper-Company">on GitHub</a>. The first version's replies are in the commit history.</p>
+</article>
+
+<script>
+  // Put the plain HTML on the clipboard; the browser's own copy adds inline colours that the blog editor would keep.
+  const post = document.getElementById('post');
+  post.addEventListener('copy', e => {
+    e.clipboardData.setData('text/html', post.innerHTML);
+    e.clipboardData.setData('text/plain', post.innerText);
+    e.preventDefault();
+  });
+</script>
+</body>
+</html>
