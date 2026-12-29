@@ -2,7 +2,10 @@
 @model IndexModel
 @{
     var searching = !string.IsNullOrWhiteSpace(Model.Search);
-    ViewData["Title"] = searching ? $"Search: {Model.Search}" : "Home";
+    ViewData["Title"] = searching ? $"Search: {Model.Search}" : null; // without one, the layout uses the site title
+    ViewData["Description"] = searching ? null : "Practical posts on .NET, React and building websites and information systems, by Amin Mohammadi.";
+    ViewData["NoIndex"] = searching;
+    ViewData["Canonical"] = Url.PageLink(values: new { p = Model.Posts.Page > 1 ? Model.Posts.Page : (int?)null });
     ViewData["FeatureFirst"] = !searching;
 }
 @if (searching)
@@ -14,7 +17,7 @@ else if (Model.PageNumber <= 1)
     <section class="intro">
         <img src="~/img/avatar.jpg" alt="Amin Mohammadi" width="128" height="128" />
         <div>
-            <h1 class="d-none">Amin Mohammadi</h1>
+            <h1>Amin Mohammadi</h1>
             <p>I studied Computer Engineering, specialising in software, and I design and build websites and information
                 systems. This is my personal site: a place to introduce myself and share the things I've learned along the
                 way that seemed worth passing on.</p>

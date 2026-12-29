@@ -27,7 +27,7 @@ public class PostService(IAppDbContext db) : IPostService
         var items = await q.OrderByDescending(p => p.PublishedAt).ThenByDescending(p => p.Id) // scheduled posts often share a time
             .Skip((page - 1) * pageSize).Take(pageSize)
             .Select(p => new PostSummaryDto(p.Id, p.Title, p.Slug, p.Summary, p.CoverImagePath,
-                p.Category.Name, p.Category.Slug, p.PublishedAt!.Value))
+                p.Category.Name, p.Category.Slug, p.PublishedAt!.Value, p.UpdatedAt))
             .ToListAsync();
         return new PagedResult<PostSummaryDto>(items, page, pageSize, total);
     }
@@ -43,8 +43,8 @@ public class PostService(IAppDbContext db) : IPostService
     public async Task<PostDetailDto?> GetPublishedBySlugAsync(string slug, Guid? currentUserId)
     {
         var post = await db.Posts.Where(PostQueries.IsPublic()).Where(p => p.Slug == slug)
-            .Select(p => new { p.Id, p.Title, p.Slug, p.Content, p.CoverImagePath, CategoryName = p.Category.Name,
-                CategorySlug = p.Category.Slug, AuthorName = p.Author.DisplayName, p.PublishedAt,
+            .Select(p => new { p.Id, p.Title, p.Slug, p.Summary, p.Content, p.CoverImagePath, CategoryName = p.Category.Name,
+                CategorySlug = p.Category.Slug, AuthorName = p.Author.DisplayName, p.PublishedAt, p.UpdatedAt,
                 Tags = p.Tags.OrderBy(t => t.Name).Select(t => new TagDto(t.Name, t.Slug)).ToList() })
             .FirstOrDefaultAsync();
         if (post is null) return null;
@@ -65,8 +65,8 @@ public class PostService(IAppDbContext db) : IPostService
             myRating = await ratings.Where(r => r.UserId == uid).Select(r => (int?)r.Stars).FirstOrDefaultAsync();
         }
 
-        return new PostDetailDto(post.Id, post.Title, post.Slug, post.Content, post.CoverImagePath, post.CategoryName,
-            post.CategorySlug, post.AuthorName, post.PublishedAt!.Value, average, ratingCount, reactionCounts,
+        return new PostDetailDto(post.Id, post.Title, post.Slug, post.Summary, post.Content, post.CoverImagePath, post.CategoryName,
+            post.CategorySlug, post.AuthorName, post.PublishedAt!.Value, post.UpdatedAt, average, ratingCount, reactionCounts,
             myReaction, myRating, post.Tags);
     }
 

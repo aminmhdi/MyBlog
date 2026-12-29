@@ -2,6 +2,7 @@
 @model TagModel
 @{
     ViewData["Title"] = Model.Tag.Name;
+    ViewData["Canonical"] = Url.PageLink(values: new { slug = Model.Tag.Slug, p = Model.Posts.Page > 1 ? Model.Posts.Page : (int?)null });
 }
 <h1 class="h3 mb-4 text-break">Posts tagged “@Model.Tag.Name”</h1>
 <partial name="_PostList" model="Model.Posts" />

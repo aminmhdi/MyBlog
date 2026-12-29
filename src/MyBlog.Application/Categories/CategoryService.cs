@@ -23,7 +23,7 @@ public class CategoryService(IAppDbContext db) : ICategoryService
                 new CategoryDto(c.Id, c.Name, c.Slug, c.Posts.AsQueryable().Count(isPublic)),
                 c.Posts.AsQueryable().Where(isPublic).OrderByDescending(p => p.PublishedAt)
                     .Select(p => new PostSummaryDto(p.Id, p.Title, p.Slug, p.Summary, p.CoverImagePath,
-                        p.Category.Name, p.Category.Slug, p.PublishedAt!.Value))
+                        p.Category.Name, p.Category.Slug, p.PublishedAt!.Value, p.UpdatedAt))
                     .First()))
             .ToListAsync();
     }

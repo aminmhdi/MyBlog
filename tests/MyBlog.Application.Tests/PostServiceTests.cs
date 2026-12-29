@@ -381,4 +381,23 @@ public class PostServiceTests
         Assert.Equal(["Third", "Second", "First"], await Task.WhenAll(pages));
         Assert.Equal(["Third", "Second", "First"], (await service.GetFeedAsync()).Select(p => p.Title));
     }
+
+    [Fact]
+    public async Task PublishedPosts_CarryTheirSummaryAndLastChange()
+    {
+        var (db, service, author, cat) = await SetupAsync();
+        using var _ = db;
+        var id = await service.SaveAsync(Draft(cat), author.Id);
+        await service.SetPublishedAsync(id, true);
+        var changed = new DateTime(2030, 1, 2); // unlike the publish date
+        db.Posts.Find(id)!.UpdatedAt = changed;
+        await db.SaveChangesAsync();
+
+        var listed = (await service.GetPublishedAsync(1, 10, null, null)).Items.Single();
+        var detail = (await service.GetPublishedBySlugAsync("hello-world", null))!;
+
+        Assert.Equal(changed, listed.UpdatedAt);
+        Assert.Equal(changed, detail.UpdatedAt);
+        Assert.Equal("sum", detail.Summary);
+    }
 }
