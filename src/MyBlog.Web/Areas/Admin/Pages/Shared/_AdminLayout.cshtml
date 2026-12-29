@@ -49,10 +49,10 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
             <h1>@ViewData["Title"]</h1>
-            <a class="btn btn-quiet" asp-area="" asp-page="/Index">View site</a>
+            <a class="btn btn-quiet" asp-area="" asp-page="/Index" title="View site" aria-label="View site"><partial name="_Icon" model='"home"' /></a>
             @if (current != "/Posts/Edit")
             {
-                <a class="btn btn-primary" asp-area="Admin" asp-page="/Posts/Edit">New post</a>
+                <a class="btn btn-primary" asp-area="Admin" asp-page="/Posts/Edit" title="New post" aria-label="New post"><partial name="_Icon" model='"add"' /></a>
             }
         </header>
         <main id="main">

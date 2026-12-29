@@ -7,7 +7,7 @@
     <header class="panel-head"><h2>All posts <span class="count">@Model.Posts.Count</span></h2></header>
     @if (Model.Posts.Count == 0)
     {
-        <p class="empty">No posts yet. Write your first one with New post.</p>
+        <p class="empty">No posts yet. Write your <a asp-page="Edit">first one</a>.</p>
     }
     else
     {
@@ -25,7 +25,7 @@
                         <td class="text-end">
                             @if (p.Status == PostStatus.Published && !p.IsScheduled)
                             {
-                                <a class="btn btn-sm btn-quiet" asp-area="" asp-page="/Posts/Details" asp-route-slug="@p.Slug" target="_blank" aria-label="View @p.Title">View</a>
+                                <a class="btn btn-sm btn-quiet" asp-area="" asp-page="/Posts/Details" asp-route-slug="@p.Slug" target="_blank" title="View" aria-label="View @p.Title"><partial name="_Icon" model='"open"' /></a>
                             }
                         </td>
                     </tr>

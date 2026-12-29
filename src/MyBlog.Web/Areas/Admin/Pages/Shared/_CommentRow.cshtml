@@ -14,11 +14,11 @@
         <form method="post" asp-area="Admin" asp-page="/Comments/Index" asp-page-handler="Hide" asp-route-id="@Model.Id">
             <input type="hidden" name="returnUrl" value="@returnUrl" />
             <input type="hidden" name="hidden" value="@(Model.IsHidden ? "false" : "true")" />
-            <button type="submit" class="btn btn-sm btn-quiet" aria-label="@(Model.IsHidden ? "Unhide" : "Hide") comment by @Model.AuthorName">@(Model.IsHidden ? "Unhide" : "Hide")</button>
+            <button type="submit" class="btn btn-sm btn-quiet" title="@(Model.IsHidden ? "Unhide" : "Hide")" aria-label="@(Model.IsHidden ? "Unhide" : "Hide") comment by @Model.AuthorName"><partial name="_Icon" model='Model.IsHidden ? "show" : "hide"' /></button>
         </form>
         <form method="post" asp-area="Admin" asp-page="/Comments/Index" asp-page-handler="Delete" asp-route-id="@Model.Id" onsubmit="return confirm('Delete this comment?')">
             <input type="hidden" name="returnUrl" value="@returnUrl" />
-            <button type="submit" class="btn btn-sm btn-quiet btn-quiet-danger" aria-label="Delete comment by @Model.AuthorName">Delete</button>
+            <button type="submit" class="btn btn-sm btn-quiet btn-quiet-danger" title="Delete" aria-label="Delete comment by @Model.AuthorName"><partial name="_Icon" model='"delete"' /></button>
         </form>
     </div>
 </li>

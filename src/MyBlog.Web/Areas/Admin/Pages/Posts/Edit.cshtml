@@ -48,23 +48,24 @@
                         @* admin-editor.js copies this local time to the hidden UTC field. *@
                         <input type="datetime-local" id="publish-local" class="form-control" max="2099-12-31T23:59" aria-describedby="publish-help" disabled />
                         <input type="hidden" asp-for="Input.PublishAt" asp-format="{0:yyyy-MM-ddTHH:mm:ssZ}" />
-                        <div id="publish-help" class="form-text mb-3">Your local time. @(scheduled ? "To cancel, use Move to drafts." : "Leave empty to publish right away.")</div>
+                        <div id="publish-help" class="form-text mb-3">Your local time. @(scheduled ? "To cancel, use the page icon (Move to drafts)." : "Leave empty to publish right away.")</div>
                     }
                     <div class="d-flex flex-wrap gap-2">
+                        @{ var saveLabel = live || scheduled ? "Save changes" : "Save draft"; }
                         @* Save stays the first submit button in the form, so pressing Enter saves and never publishes. *@
-                        <button type="submit" class="btn btn-primary">@(live || scheduled ? "Save changes" : "Save draft")</button>
+                        <button type="submit" class="btn btn-primary" title="@saveLabel" aria-label="@saveLabel"><partial name="_Icon" model='"save"' /></button>
                         @if (scheduled)
                         {
-                            <button type="submit" name="publishNow" value="true" class="btn btn-outline-primary">Publish now</button>
-                            <button type="submit" name="publish" value="false" class="btn btn-quiet">Move to drafts</button>
+                            <button type="submit" name="publishNow" value="true" class="btn btn-outline-primary" title="Publish now" aria-label="Publish now"><partial name="_Icon" model='"publish"' /></button>
+                            <button type="submit" name="publish" value="false" class="btn btn-quiet" title="Move to drafts" aria-label="Move to drafts"><partial name="_Icon" model='"draft"' /></button>
                         }
                         else
                         {
-                            <button type="submit" name="publish" value="@(live ? "false" : "true")" class="btn btn-outline-primary">@(live ? "Unpublish" : "Publish")</button>
+                            <button type="submit" name="publish" value="@(live ? "false" : "true")" class="btn btn-outline-primary" title="@(live ? "Unpublish" : "Publish")" aria-label="@(live ? "Unpublish" : "Publish")"><partial name="_Icon" model='live ? "draft" : "publish"' /></button>
                         }
                         @if (live)
                         {
-                            <a class="btn btn-quiet" asp-area="" asp-page="/Posts/Details" asp-route-slug="@Model.Row!.Slug" target="_blank">View</a>
+                            <a class="btn btn-quiet" asp-area="" asp-page="/Posts/Details" asp-route-slug="@Model.Row!.Slug" target="_blank" title="View" aria-label="View"><partial name="_Icon" model='"open"' /></a>
                         }
                     </div>
                 </div>
@@ -91,7 +92,7 @@
             </section>
             @if (!isNew)
             {
-                <button type="submit" form="delete-form" class="btn btn-quiet btn-quiet-danger">Delete post</button>
+                <button type="submit" form="delete-form" class="btn btn-quiet btn-quiet-danger" title="Delete post" aria-label="Delete post"><partial name="_Icon" model='"delete"' /></button>
             }
         </div>
     </div>
