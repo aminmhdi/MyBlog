@@ -67,6 +67,15 @@ public class EngagementServiceTests
     }
 
     [Fact]
+    public async Task SetRating_ScheduledPost_Throws()
+    {
+        using var db = TestDb.Create();
+        var (user, post) = await TestDb.SeedPostAsync(db, publishedAt: DateTime.UtcNow.AddHours(1));
+
+        await Assert.ThrowsAsync<ValidationException>(() => new EngagementService(db).SetRatingAsync(post.Id, user.Id, 3));
+    }
+
+    [Fact]
     public async Task SetReaction_DraftPost_Throws()
     {
         using var db = TestDb.Create();

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Post draft: Inside this blog: what it does and how it's built</title>
+<style>
+  body { font: 1.1rem/1.7 Georgia, serif; max-width: 72ch; margin: 2rem auto; padding: 0 1rem; }
+  pre { background: #16203a; color: #e6ecf5; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: .85rem; }
+  aside { font: 1rem/1.5 system-ui, sans-serif; border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin-bottom: 2rem; }
+</style>
+</head>
+<body>
+<aside>
+  <p><strong>Title:</strong> Inside this blog: what it does and how it's built</p>
+  <p><strong>Summary:</strong> A tour of the site you're reading: comments, reactions, search, cookieless statistics, and the architecture and technologies behind it all.</p>
+  <p><strong>Category:</strong> .NET</p>
+  <button type="button" onclick="getSelection().selectAllChildren(post); document.execCommand('copy')">Copy post body</button>
+</aside>
+
+<article id="post">
+<p>I built this blog from scratch instead of starting from a ready-made platform. It covers the whole job: publishing posts, letting readers respond, and showing me what gets read.</p>
+<p>Here's what it can do, first for you as a reader, then for me as the author, followed by the architecture and the technologies behind it.</p>
+
+<h2>For readers</h2>
+<h3>Finding something to read</h3>
+<ul>
+<li><strong>Search as you type.</strong> Type two letters in the search box and up to five matching posts appear. You can pick one with the mouse or the arrow keys. It looks at titles only, not the full text.</li>
+<li><strong>Categories.</strong> Every category has its own page, and the Categories page shows the newest post in each one.</li>
+<li><strong>Light and dark mode.</strong> The site follows your device until you choose one yourself. After that, your browser remembers your choice.</li>
+</ul>
+
+<h3>Joining in</h3>
+<p>You don't need an account to read. With one, you can:</p>
+<ul>
+<li><strong>Comment and reply.</strong> Replies sit under the comment they belong to and start with the name of the person you answered. You can delete your own comments whenever you like.</li>
+<li><strong>React.</strong> There are five reactions: 👍 ❤️ 😂 😮 😢. You get one per post, and pressing it again takes it back.</li>
+<li><strong>Rate a post</strong> from one to five stars, and change your mind later. The average appears at the top of the post.</li>
+</ul>
+
+<h3>Your account and your data</h3>
+<p>You sign up with an email address and confirm it through a link. Google sign-in is built in as well, and you'll see its button whenever it's switched on. For extra protection, you can turn on two-factor sign-in with an authenticator app.</p>
+<p>You can download your account details as a file, or delete the account yourself. Deleting it also removes your comments, reactions and ratings. If somebody replied to one of your comments, an empty "[deleted]" line stays in its place so their reply still makes sense.</p>
+
+<h2>For the author</h2>
+<h3>Writing</h3>
+<p>Posts are written in a visual editor with headings, lists, links, quotes, code blocks and images. An image can be pasted or dropped straight into the text, and it uploads by itself.</p>
+<p>A new post starts as a draft that only admins can see. Publishing saves the latest edits in the same click, and a published post can go back to being a draft. Its web address comes from the first title and never changes, so links people have shared keep working even if I reword the title.</p>
+
+<h3>Seeing what gets read</h3>
+<p>The dashboard shows page views, visitors, sign-ups and engagement for any range of dates, each compared with the period before it. Below that are the most-read posts, the sites readers came from, and the comments, reactions and ratings for each post. The latest comments and unfinished drafts are on the same page.</p>
+
+<h3>Keeping it tidy</h3>
+<p>Comments appear straight away. An admin can hide one and bring it back later, or delete it for good. Admins can also lock an account, which signs that person out within about a minute, or delete it along with everything it posted.</p>
+
+<h2>Statistics without cookies</h2>
+<p>The blog counts its own visitors without setting a cookie or storing an IP address. Each visit gets a code instead:</p>
+<pre>SHA256.HashData(Encoding.UTF8.GetBytes($"{salt}|{ip}|{userAgent}"))</pre>
+<p>The <code>salt</code> is a random value that changes every day and is never saved. Visit twice on the same day with the same browser and connection, and you get the same code, so you count as one visitor. Tomorrow your code is different, and nothing connects the two.</p>
+<p>There's one exception: if you're signed in, the visit is also linked to your account. Deleting your account removes that link.</p>
+<p>Google Analytics is there too, but only if you agree to it. Nothing loads from Google until you accept, everything works the same if you decline, and you can change your answer under "Cookie settings" at the bottom of the page.</p>
+
+<h2>Architecture</h2>
+<p>The blog is one ASP.NET Core application. The server renders the pages, so there's no separate API and no JavaScript framework. The code follows Clean Architecture and is split into four projects:</p>
+<pre>Web              pages, admin area, sign-in
+  ↓
+Infrastructure   database, email, file storage
+  ↓
+Application      the rules: posts, comments, ratings, statistics
+  ↓
+Domain           the basic types: Post, Comment, User</pre>
+<p>A project can use the ones below it, never the ones above. The rules therefore don't know they're running inside a website, and the pages stay thin. Posting a comment shows how that works:</p>
+<ol>
+<li>The page receives the form and checks that you're signed in.</li>
+<li><code>CommentService</code>, in the Application project, checks that the post is published and that the comment isn't empty or too long. It also puts a reply in the right thread.</li>
+<li>EF Core saves the comment to SQL Server, and the page sends you back to the comments.</li>
+</ol>
+<p>When the Application project needs something from outside, it asks through an interface. To store an image it calls <code>IFileStorage</code>, and Infrastructure supplies the version that writes to disk. Email works in a similar way: it can go out over SMTP or through Resend, and one setting decides which.</p>
+<p>There's one shortcut in this design. The Application project uses EF Core directly instead of hiding it behind repositories. That ties it to EF Core, but it saves a whole layer of code. It also lets the tests run the real queries against an in-memory SQLite database, so more than 70 of them finish in seconds.</p>
+
+<h2>Technologies</h2>
+<ul>
+<li><strong>Backend:</strong> C# and ASP.NET Core Razor Pages on .NET 10.</li>
+<li><strong>Database:</strong> SQL Server 2022 Express with EF Core 10. Database changes are applied when the app starts.</li>
+<li><strong>Accounts:</strong> ASP.NET Core Identity, with optional Google sign-in.</li>
+<li><strong>Frontend:</strong> Bootstrap 5 and plain JavaScript, with Quill for the post editor and Chart.js for the dashboard.</li>
+<li><strong>Email:</strong> MailKit for SMTP, or Resend's API. On my own machine, Mailpit catches the messages so nothing is really sent.</li>
+<li><strong>Security:</strong> HtmlSanitizer cleans the HTML of a post when it's saved, so a script can't slip in with pasted text. Uploaded images are recognised by their contents rather than their file name, and can't be larger than 5 MB.</li>
+<li><strong>Tests:</strong> xUnit and SQLite.</li>
+<li><strong>Hosting:</strong> Docker Compose with three containers: the app, SQL Server, and Caddy, which gets the HTTPS certificate by itself.</li>
+<li><strong>Releases:</strong> GitHub Actions. A push to the main branch runs the tests, and the server only updates if they pass.</li>
+<li><strong>Backups:</strong> one script that saves the database and the uploaded images, and keeps them for 14 days.</li>
+</ul>
+
+<h2>What it doesn't do</h2>
+<p>There's no full-text search: the search box only looks at titles.</p>
+<p>The quickest way to see the rest is to use it. Search for something at the top of the page, switch to dark mode, or sign in and leave a comment below.</p>
+</article>
+
+<script>
+  // Put the plain HTML on the clipboard; the browser's own copy adds inline colours that the blog editor would keep.
+  const post = document.getElementById('post');
+  post.addEventListener('copy', e => {
+    e.clipboardData.setData('text/html', post.innerHTML);
+    e.clipboardData.setData('text/plain', post.innerText);
+    e.preventDefault();
+  });
+</script>
+</body>
+</html>

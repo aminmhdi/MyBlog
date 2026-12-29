@@ -276,7 +276,7 @@ summary.panel-head {
   display: flex;
   gap: 0.25rem;
   margin-left: -0.5rem;
-} /* button text lines up with the comment */
+} /* button icons line up with the comment */
 .comment-list-short .comment-body {
   display: -webkit-box;
   -webkit-box-orient: vertical;

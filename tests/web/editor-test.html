@@ -1,6 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"></head><body>
 <!-- Browser check for wwwroot/js/admin-editor.js. Run tests/web/run-editor-test.ps1; every check must be true. -->
 <form id="post-form"><input name="__RequestVerificationToken" value="tok"><input type="hidden" id="Input_Content" name="Input.Content">
+<input type="datetime-local" id="publish-local" disabled><input type="hidden" id="Input_PublishAt" name="Input.PublishAt" value="2027-01-05T09:00:00Z">
 <div id="editor"><ul><li>apple</li><li>pear</li></ul><p>the quick brown fox</p></div><div id="editor-error"></div></form>
 <pre id="out">pending</pre>
 <script>
@@ -12,6 +13,14 @@
 <script>
 (async () => {
   const form = document.getElementById('post-form');
+  const local = document.getElementById('publish-local');
+  const utc = document.getElementById('Input_PublishAt');
+  const shownTime = local.disabled ? null : new Date(local.value).getTime();
+  // Simulate the author picking another time, then clearing the field.
+  local.value = '2027-07-01T10:30';
+  form.dispatchEvent(new Event('submit', { cancelable: true }));
+  const sentTime = utc.value;
+  local.value = '';
   const quill = Quill.find(document.getElementById('editor'));
   // Simulate pasting/dropping an image file through Quill's uploader module.
   const file = new File([new Uint8Array([137,80,78,71,13,10,26,10])], 'shot.png', { type: 'image/png' });
@@ -21,6 +30,8 @@
   form.dispatchEvent(new Event('submit', { cancelable: true }));
   const html = document.getElementById('Input_Content').value;
   const checks = {
+    publishTimeShownLocal: shownTime === Date.UTC(2027, 0, 5, 9),
+    publishTimeSentAsUtc: sentTime === new Date(2027, 6, 1, 10, 30).toISOString() && utc.value === '',
     bulletListIsUl: html.includes('<ul>') && !html.includes('data-list'),
     plainSpacesKept: html.includes('the quick brown fox'),
     pastedImageUploaded: html.includes('src="/uploads/stub.png"') && !html.includes('data:image'),

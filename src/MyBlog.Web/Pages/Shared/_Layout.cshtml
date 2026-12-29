@@ -14,6 +14,7 @@
     }
     <title>@ViewData["Title"] - Amin Mohammadi</title>
     <link rel="icon" href="~/favicon.ico" asp-append-version="true" />
+    <link rel="alternate" type="application/rss+xml" title="Amin Mohammadi" href="~/feed.xml" />
     <script src="~/js/theme.js" asp-append-version="true"></script>
     <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2"
           crossorigin />
@@ -72,6 +73,7 @@
                         permission.</span>
                         <div class="d-flex gap-3">
                             <button type="button" id="cookie-settings" class="btn btn-link btn-sm p-0" hidden>Cookie settings</button>
+                            <a href="~/feed.xml">RSS</a>
                             <a asp-area="" asp-page="/Privacy">Privacy</a>
                         </div>
                     </div>

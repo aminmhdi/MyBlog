@@ -14,8 +14,8 @@
     <form method="get" class="d-flex flex-wrap align-items-center gap-2">
         <label asp-for="From" class="small">From</label><input asp-for="From" type="date" class="form-control form-control-sm w-auto" />
         <label asp-for="To" class="small">To</label><input asp-for="To" type="date" class="form-control form-control-sm w-auto" />
-        <button type="submit" class="btn btn-sm btn-outline-primary">Apply</button>
-        <a asp-page="/Index" class="btn btn-sm btn-quiet">Last 30 days</a>
+        <button type="submit" class="btn btn-sm btn-outline-primary" title="Apply dates" aria-label="Apply dates"><partial name="_Icon" model='"check"' /></button>
+        <a asp-page="/Index" class="btn btn-sm btn-quiet" title="Last 30 days" aria-label="Last 30 days"><partial name="_Icon" model='"reset"' /></a>
     </form>
 </div>
 
@@ -79,7 +79,7 @@
             <header class="panel-head"><h2>Drafts <span class="count">@Model.Drafts.Count</span></h2><a class="small" asp-page="/Posts/Index">All posts</a></header>
             @if (Model.Drafts.Count == 0)
             {
-                <p class="empty">No drafts. Start one with New post.</p>
+                <p class="empty">No drafts. Start a <a asp-page="/Posts/Edit">new post</a>.</p>
             }
             else
             {

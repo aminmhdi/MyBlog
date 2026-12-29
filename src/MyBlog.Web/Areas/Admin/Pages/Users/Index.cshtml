@@ -28,15 +28,15 @@
                         {
                             <div class="d-inline-flex gap-1">
                                 <form method="post" asp-page-handler="ToggleAdmin" asp-route-id="@u.Id">
-                                    <button type="submit" class="btn btn-sm btn-quiet text-nowrap" aria-label="@(u.IsAdmin ? "Remove admin" : "Make admin"): @u.DisplayName">@(u.IsAdmin ? "Remove admin" : "Make admin")</button>
+                                    <button type="submit" class="btn btn-sm btn-quiet" title="@(u.IsAdmin ? "Remove admin" : "Make admin")" aria-label="@(u.IsAdmin ? "Remove admin" : "Make admin"): @u.DisplayName"><partial name="_Icon" model='u.IsAdmin ? "admin-remove" : "admin-add"' /></button>
                                 </form>
                                 <form method="post" asp-page-handler="Lock" asp-route-id="@u.Id">
                                     <input type="hidden" name="locked" value="@(u.IsLocked ? "false" : "true")" />
-                                    <button type="submit" class="btn btn-sm btn-quiet @(u.IsLocked ? "" : "btn-quiet-danger")" aria-label="@(u.IsLocked ? "Unlock" : "Lock") @u.DisplayName">@(u.IsLocked ? "Unlock" : "Lock")</button>
+                                    <button type="submit" class="btn btn-sm btn-quiet @(u.IsLocked ? "" : "btn-quiet-danger")" title="@(u.IsLocked ? "Unlock" : "Lock")" aria-label="@(u.IsLocked ? "Unlock" : "Lock") @u.DisplayName"><partial name="_Icon" model='u.IsLocked ? "unlock" : "lock"' /></button>
                                 </form>
                                 <form method="post" asp-page-handler="Delete" asp-route-id="@u.Id" onsubmit="return confirm(this.dataset.confirm)"
                                       data-confirm="Delete @u.DisplayName (@u.Email)? This permanently removes their @losses. This can't be undone.">
-                                    <button type="submit" class="btn btn-sm btn-quiet btn-quiet-danger" aria-label="Delete @u.DisplayName">Delete</button>
+                                    <button type="submit" class="btn btn-sm btn-quiet btn-quiet-danger" title="Delete" aria-label="Delete @u.DisplayName"><partial name="_Icon" model='"delete"' /></button>
                                 </form>
                             </div>
                         }

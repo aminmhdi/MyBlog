@@ -12,6 +12,7 @@ public class Post
     public string? CoverImagePath { get; set; }
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
+    public List<Tag> Tags { get; set; } = [];
     public Guid AuthorId { get; set; }
     public User Author { get; set; } = null!;
     public PostStatus Status { get; set; }

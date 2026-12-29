@@ -9,7 +9,7 @@
         <form method="post" asp-page-handler="Create" class="d-flex gap-2">
             <label for="new-name" class="visually-hidden">New category name</label>
             <input id="new-name" name="name" class="form-control form-control-sm" maxlength="100" required placeholder="New category name" />
-            <button type="submit" class="btn btn-sm btn-primary text-nowrap">Add category</button>
+            <button type="submit" class="btn btn-sm btn-primary" title="Add category" aria-label="Add category"><partial name="_Icon" model='"add"' /></button>
         </form>
     </header>
     @if (Model.Categories.Count == 0)
@@ -29,7 +29,7 @@
                             <form method="post" asp-page-handler="Rename" asp-route-id="@c.Id" class="d-flex gap-1 category-name">
                                 <label for="name-@c.Id" class="visually-hidden">Name</label>
                                 <input id="name-@c.Id" name="name" value="@c.Name" class="form-control form-control-sm" maxlength="100" required />
-                                <button type="submit" class="btn btn-sm btn-quiet">Rename</button>
+                                <button type="submit" class="btn btn-sm btn-quiet" title="Rename" aria-label="Rename @c.Name"><partial name="_Icon" model='"check"' /></button>
                             </form>
                         </td>
                         <td><a asp-area="" asp-page="/Category" asp-route-slug="@c.Slug" target="_blank">/category/@c.Slug</a></td>
@@ -37,7 +37,7 @@
                         <td class="text-end">
                             @* The name goes through a data attribute: inside the script text, an apostrophe would break it and skip the question. *@
                             <form method="post" asp-page-handler="Delete" asp-route-id="@c.Id" data-confirm="Delete @c.Name?" onsubmit="return confirm(this.dataset.confirm)">
-                                <button type="submit" class="btn btn-sm btn-quiet btn-quiet-danger" aria-label="Delete @c.Name">Delete</button>
+                                <button type="submit" class="btn btn-sm btn-quiet btn-quiet-danger" title="Delete" aria-label="Delete @c.Name"><partial name="_Icon" model='"delete"' /></button>
                             </form>
                         </td>
                     </tr>

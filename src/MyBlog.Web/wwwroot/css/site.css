@@ -430,7 +430,7 @@ a {
   line-height: 1.75;
 }
 .post-content > * {
-  max-width: 68ch;
+  max-width: 110ch;
 }
 .post-content h2,
 .post-content h3 {
@@ -633,7 +633,8 @@ a {
   margin-bottom: 1.25rem;
   padding-left: 0.25rem;
 }
-:is(.account, .account-settings) :is(.form-control, .form-check-input:not(:checked)) {
+:is(.account, .account-settings)
+  :is(.form-control, .form-check-input:not(:checked)) {
   background-color: var(--surface);
   border-color: var(--slate);
 }

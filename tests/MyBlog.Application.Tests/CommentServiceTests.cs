@@ -56,6 +56,15 @@ public class CommentServiceTests
     }
 
     [Fact]
+    public async Task Add_ToScheduledPost_Throws()
+    {
+        using var db = TestDb.Create();
+        var (user, post) = await TestDb.SeedPostAsync(db, publishedAt: DateTime.UtcNow.AddHours(1));
+
+        await Assert.ThrowsAsync<ValidationException>(() => new CommentService(db).AddAsync(post.Id, user.Id, "hi", null));
+    }
+
+    [Fact]
     public async Task Delete_WithReplies_LeavesPlaceholder()
     {
         using var db = TestDb.Create();
