@@ -14,7 +14,10 @@ public class PostService(IAppDbContext db) : IPostService
         if (!string.IsNullOrWhiteSpace(categorySlug)) q = q.Where(p => p.Category.Slug == categorySlug);
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var pattern = "%" + search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+            search = search.Trim();
+            // No title is longer than 200 characters, and SQL Server fails on patterns over 4,000.
+            if (search.Length > 200) return new PagedResult<PostSummaryDto>([], page, pageSize, 0);
+            var pattern = "%" + search.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
             q = q.Where(p => EF.Functions.Like(p.Title, pattern, "\\"));
         }
 

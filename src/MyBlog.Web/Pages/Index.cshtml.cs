@@ -14,4 +14,8 @@ public class IndexModel(IPostService posts) : PageModel
     public PagedResult<PostSummaryDto> Posts { get; private set; } = null!;
 
     public async Task OnGetAsync() => Posts = await posts.GetPublishedAsync(PageNumber, PageSize, null, Search);
+
+    /// <summary>The header search box asks for this while the reader types.</summary>
+    public async Task<IActionResult> OnGetSuggestAsync() =>
+        Partial("_SearchSuggestions", await posts.GetPublishedAsync(1, 5, null, Search));
 }

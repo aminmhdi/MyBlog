@@ -20,7 +20,7 @@ A personal blog the owner runs themselves. Admins publish posts. Readers can bro
 - Yahoo and Apple sign-in (dropped by owner).
 - Reader country / GeoIP in stats (skipped by owner).
 - Multiple authors / `Author` role: only admins write posts. Can be added later.
-- Third-party analytics (Google Analytics etc.).
+- Third-party analytics other than Google Analytics (added by the owner on 2026-12-29, only after consent).
 - Newsletter, RSS, tags, deeply nested comment threads, image uploads by readers.
 
 ## Anti-goals
@@ -120,10 +120,10 @@ Application defines an `IAppDbContext` interface (DbSets it needs). Infrastructu
 ## Privacy (EU readers)
 
 - Language: English only, left-to-right. Slugs are lowercase ASCII.
-- Analytics are cookieless (see Statistics capture), so there is no consent banner. The only cookies are strictly necessary ones: auth, antiforgery and the Google sign-in correlation cookie.
+- The built-in statistics are cookieless (see Statistics capture). Google Analytics, through Tag Manager, loads on public pages only after the reader accepts it in a banner, and can be declined later through "Cookie settings" in the footer. It is never loaded on account or admin pages, or in Development. All other cookies are strictly necessary ones: auth, antiforgery and the Google sign-in correlation cookie.
 - Privacy page (`/privacy`) states what is stored and why. The owner fills in the text.
 - Identity UI's built-in "Download personal data" and "Delete personal data" pages are kept. Deleting an account also deletes the user's comments (using the reply-placeholder rule above), reactions and ratings, and sets `UserId` to null on their PageVisits.
-- Google Fonts and other third-party CDNs are avoided for public pages. Bootstrap is served locally (libman/wwwroot). Chart.js on the admin dashboard is also served locally.
+- Google Fonts and other third-party CDNs are avoided for public pages (the consented analytics tag is the exception). Bootstrap is served locally (libman/wwwroot). Chart.js on the admin dashboard is also served locally.
 
 ## Docker and deployment
 
@@ -157,7 +157,7 @@ Live hosting: the owner's own server, using `docker compose`.
 - Bot filtering by user-agent keywords only.
 - Pragmatic Clean Architecture: `User` lives in Domain and derives from `IdentityUser<Guid>` (Domain references `Microsoft.Extensions.Identity.Stores` only). Application references EF Core through `IAppDbContext`. No separate domain-user mapping.
 - Statistics are stored in UTC and grouped by UTC day.
-- Cookieless analytics (daily-salted hash) instead of a cookie plus a consent banner. Trade-off: no unique-visitor counts across days. This is not legal advice; the owner should confirm it fits their situation.
+- Cookieless built-in statistics (daily-salted hash), so they need no consent. Trade-off: no unique-visitor counts across days. This is not legal advice; the owner should confirm it fits their situation.
 - Caddy for HTTPS (automatic certificates, about 3 lines of config).
 - SQL Server Express edition in production.
 - Account deletion removes the user's comments, reactions and ratings (rather than anonymizing them).

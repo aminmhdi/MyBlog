@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Post draft: What's new in React 19.3, and should you upgrade?</title>
+<style>
+  body { font: 1.1rem/1.7 Georgia, serif; max-width: 72ch; margin: 2rem auto; padding: 0 1rem; }
+  pre { background: #16203a; color: #e6ecf5; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: .85rem; }
+  aside { font: 1rem/1.5 system-ui, sans-serif; border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin-bottom: 2rem; }
+</style>
+</head>
+<body>
+<aside>
+  <p><strong>Title:</strong> What's new in React 19.3, and should you upgrade?</p>
+  <p><strong>Summary:</strong> Built-in animations, refs without wrapper divs and a clean way to skip server rendering, plus the patch you need to install with them.</p>
+  <p><strong>Category:</strong> React</p>
+  <button type="button" onclick="getSelection().selectAllChildren(post); document.execCommand('copy')">Copy post body</button>
+</aside>
+
+<article id="post">
+<p>React 19.3 came out on 9 September 2026, almost a year after 19.2. It's a minor release, so most apps can move to it without code changes. Install 19.3.1 rather than 19.3.0, though: the patch from 14 October closes a critical security hole in React Server Components.</p>
+<p>These are the changes I think matter most day to day, followed by what to check before you upgrade.</p>
+
+<h2>Animations are built in</h2>
+<p>Fading a panel out used to be awkward, because React removes the element before you can animate it. The new <code>&lt;ViewTransition&gt;</code> component hands that job to the browser's own View Transition API:</p>
+<pre>import { ViewTransition, startTransition, useState } from 'react';
+
+function Filters() {
+  const [open, setOpen] = useState(false);
+  return (
+    &lt;&gt;
+      &lt;button onClick={() =&gt; startTransition(() =&gt; setOpen(o =&gt; !o))}&gt;Filters&lt;/button&gt;
+      {open &amp;&amp; (
+        &lt;ViewTransition&gt;
+          &lt;FilterPanel /&gt;
+        &lt;/ViewTransition&gt;
+      )}
+    &lt;/&gt;
+  );
+}</pre>
+<p>The panel now cross-fades in and out, with no CSS and no animation library. The <code>startTransition</code> call matters: a plain state update never animates, because React treats it as urgent. If nothing moves when you try this, check that first.</p>
+<p>In a browser without the View Transition API, the update still happens, just without the animation. For now the component only works on the web, not in React Native.</p>
+
+<h3>Different directions</h3>
+<p>A "next" button and a "previous" button often need opposite animations. <code>addTransitionType</code> records why the update happened, and the component picks an animation to match:</p>
+<pre>function go(step) {
+  startTransition(() =&gt; {
+    addTransitionType(step &gt; 0 ? 'next' : 'previous');
+    setPage(p =&gt; p + step);
+  });
+}
+
+&lt;ViewTransition
+  key={page}
+  enter={{ next: 'from-right', previous: 'from-left' }}
+  exit={{ next: 'to-left', previous: 'to-right' }}
+&gt;
+  &lt;Page number={page} /&gt;
+&lt;/ViewTransition&gt;</pre>
+<p>Names like <code>from-right</code> are yours. You style them in CSS with selectors such as <code>::view-transition-new(.from-right)</code>.</p>
+
+<h3>Smoother loading</h3>
+<p>It also works with Suspense. This version fades from the skeleton to the real comments, and leaves everything else alone:</p>
+<pre>&lt;ViewTransition update="auto" default="none"&gt;
+  &lt;Suspense fallback={&lt;CommentsSkeleton /&gt;}&gt;
+    &lt;Comments postId={postId} /&gt;
+  &lt;/Suspense&gt;
+&lt;/ViewTransition&gt;</pre>
+<p>Keep the <code>default="none"</code>. Without it, comments that are already loaded fade in too, which makes a fast page feel slower.</p>
+
+<h2>Refs without the wrapper div</h2>
+<p>Sometimes you need to watch or focus a group of elements that has no parent of its own. The usual fix was an extra <code>&lt;div&gt;</code>, which could then break a grid or flex layout. Now you can put the ref on a <code>Fragment</code>:</p>
+<pre>import { Fragment, useEffect, useRef } from 'react';
+
+function OnVisible({ onVisible, children }) {
+  const ref = useRef(null);
+
+  useEffect(() =&gt; {
+    const group = ref.current;
+    const observer = new IntersectionObserver(entries =&gt; {
+      if (entries.some(e =&gt; e.isIntersecting)) onVisible();
+    });
+    group.observeUsing(observer);
+    return () =&gt; group.unobserveUsing(observer);
+  }, [onVisible]);
+
+  return &lt;Fragment ref={ref}&gt;{children}&lt;/Fragment&gt;;
+}</pre>
+<p>The children don't need to accept a ref, so this works around components from a library you can't edit. The same object can also add event listeners, move focus and scroll the group into view. You have to write <code>Fragment</code> out in full, because the short <code>&lt;&gt;</code> form can't take a ref.</p>
+
+<h2>A proper way to skip server rendering</h2>
+<p>Some components only make sense in the browser. A date in the reader's own time zone is a good example, since the server doesn't know the zone. Most of us solved that with a <code>mounted</code> state or a <code>typeof window</code> check. React DOM now has <code>browser()</code> for it:</p>
+<pre>import { Suspense, use } from 'react';
+import { browser } from 'react-dom';
+
+function LocalTime({ iso }) {
+  use(browser());
+  return &lt;time dateTime={iso}&gt;{new Date(iso).toLocaleString()}&lt;/time&gt;;
+}
+
+function PublishedAt({ iso }) {
+  return (
+    &lt;Suspense fallback={&lt;time dateTime={iso}&gt;{iso.slice(0, 10)}&lt;/time&gt;}&gt;
+      &lt;LocalTime iso={iso} /&gt;
+    &lt;/Suspense&gt;
+  );
+}</pre>
+<p>The server sends the plain date, and the browser swaps in the local time. There's no hydration warning and no extra state. Two rules: it needs a <code>Suspense</code> boundary around it, or the server render fails, and it only works in Client Components.</p>
+
+<h2>Slow updates no longer hold up fast ones</h2>
+<p>This one needs no code. React used to group transitions together, so a slow one could block another that had nothing to do with it. In 19.3 each one finishes on its own.</p>
+<p>I tried it with one transition waiting on data that never arrives and a second that adds one to a counter. On 19.2.9 the counter stayed at 0. On 19.3.1 it went to 1 straight away.</p>
+
+<h2>Smaller changes worth knowing</h2>
+<p>Server Components can now render a context directly, so you can delete the wrapper component that only passed a value along:</p>
+<pre>// user-context.js
+'use client';
+import { createContext } from 'react';
+
+export const UserContext = createContext(null);
+
+// layout.js, a Server Component
+import { UserContext } from './user-context';
+
+export async function Layout({ children }) {
+  const user = await getCurrentUser();
+  return &lt;UserContext value={user}&gt;{children}&lt;/UserContext&gt;;
+}</pre>
+<p>React also supports <strong>Trusted Types</strong>, a browser feature that blocks a common kind of cross-site scripting. React used to turn trusted values back into plain strings, which the browser then rejected. Now it passes them through untouched, so a site that enforces the policy can use React without fighting it.</p>
+
+<h2>Check these before you upgrade</h2>
+<ul>
+<li><strong>The security patch.</strong> Every 19.x line had the Server Components hole, which can let an attacker run code on your server. The fixed versions are 19.0.9, 19.1.10, 19.2.9 and 19.3.1. If your React code never runs on a server, you aren't affected.</li>
+<li><strong>Next.js.</strong> The App Router brings its own copy of React, so update Next.js itself. Its latest security fixes, from 15 December, are in 16.5.2 and 15.5.31.</li>
+<li><strong>Updates that must appear together.</strong> Two separate transitions can now finish at different times. If they belong together, put both state updates in the same <code>startTransition</code>.</li>
+<li><strong>Effects in development.</strong> Strict Mode now runs effects twice after hydration as well, as it already did for apps rendered only in the browser. Production doesn't change, but you may discover an effect that never cleaned up after itself.</li>
+</ul>
+<p>And if you use <code>&lt;ViewTransition&gt;</code>, remember that some people ask their system for less motion. React doesn't act on that setting for you, so add this once:</p>
+<pre>@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}</pre>
+
+<h2>So, should you upgrade?</h2>
+<ul>
+<li><strong>On React 19 with Server Components:</strong> yes, today. If 19.3 is too big a step right now, at least take the patch for the version you're on.</li>
+<li><strong>On React 19 in the browser only:</strong> yes, but there's no rush. It's a small step, and the independent transitions come for free.</li>
+<li><strong>On React 18:</strong> go to 18.3 first. It behaves like 18.2 but adds warnings for what needs to change before React 19.</li>
+<li><strong>Starting something new:</strong> start on 19.3.</li>
+</ul>
+<p>This blog is built with Razor Pages, so there's no React here to upgrade. If there were, I'd start with <code>browser()</code>: it replaces a workaround that nearly every server-rendered app has somewhere.</p>
+
+<h3>Further reading</h3>
+<ul>
+<li><a href="https://react.dev/blog/2026/09/09/react-19-3">React 19.3 announcement</a></li>
+<li><a href="https://react.dev/reference/react/ViewTransition">ViewTransition reference</a></li>
+<li><a href="https://react.dev/reference/react-dom/browser">browser() reference</a></li>
+<li><a href="https://github.com/facebook/react/security/advisories/GHSA-xqc2-xf4c-x3h3">Security advisory for the Server Components fix</a></li>
+</ul>
+</article>
+
+<script>
+  // Put the plain HTML on the clipboard; the browser's own copy adds inline colours that the blog editor would keep.
+  const post = document.getElementById('post');
+  post.addEventListener('copy', e => {
+    e.clipboardData.setData('text/html', post.innerHTML);
+    e.clipboardData.setData('text/plain', post.innerText);
+    e.preventDefault();
+  });
+</script>
+</body>
+</html>

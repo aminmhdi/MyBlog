@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- Browser check for wwwroot/js/site.js. Run tests/web/run-editor-test.ps1 search-test.html; every check must be true. -->
+<style>#search-suggestions:not(.show) { display: none }</style></head><body>
+<form action="/find"><input id="search-input" type="search"><div id="search-suggestions"></div><span id="search-status"></span></form>
+<pre id="out">pending</pre>
+<script src="/src/MyBlog.Web/wwwroot/js/site.js"></script>
+<script>
+(async () => {
+  const input = document.getElementById('search-input');
+  const list = document.getElementById('search-suggestions');
+  const status = document.getElementById('search-status');
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const type = (text) => { input.value = text; input.dispatchEvent(new Event('input')); };
+  const press = (key) => { const e = new KeyboardEvent('keydown', { key, cancelable: true }); input.dispatchEvent(e); return e.defaultPrevented; };
+  const shown = () => list.classList.contains('show');
+  const checks = {};
+
+  let asked = [], opened = null;
+  let answer = async () => new Response('<a id="s0" href="#one">One</a><a id="all" href="#all">All</a>');
+  window.fetch = (url, { signal }) => { asked.push(url); return answer(url, signal); };
+  list.addEventListener('click', (e) => { opened = e.target.id; e.preventDefault(); });
+
+  type('d'); await wait(300);
+  checks.oneLetterAsksNothing = asked.length === 0 && !shown();
+  type('do'); type('doc'); type('c# & go'); await wait(300);
+  checks.asksOnceAfterPause = asked.length === 1 && asked[0].endsWith('/find?handler=Suggest&q=c%23%20%26%20go');
+  checks.showsAndAnnounces = shown() && input.getAttribute('aria-expanded') === 'true' && status.textContent === 'Suggestions: 1';
+
+  checks.enterAloneSubmits = !press('Enter') && opened === null;
+  press('ArrowDown');
+  checks.arrowSelects = input.getAttribute('aria-activedescendant') === 's0' && list.querySelector('#s0').ariaSelected === 'true';
+  checks.enterOpensSelected = press('Enter') && opened === 's0';
+  press('ArrowUp'); press('ArrowUp');
+  checks.arrowsWrap = input.getAttribute('aria-activedescendant') === 'all';
+  checks.escapeClosesOnly = press('Escape') && !shown() && input.value === 'c# & go' && !press('Escape');
+  press('ArrowDown'); await wait(50);
+  checks.arrowReopens = shown();
+  input.dispatchEvent(new Event('blur'));
+  checks.leavingCloses = !shown();
+
+  answer = async (url, signal) => { await wait(url.endsWith('slow') ? 400 : 10); signal.throwIfAborted(); return new Response(`<a id="s0">${url.split('q=')[1]}</a><a id="all"></a>`); };
+  type('slow'); await wait(250); type('fast'); await wait(700);
+  checks.lateAnswerIgnored = asked.at(-2).endsWith('slow') && list.textContent === 'fast';
+
+  answer = async () => new Response('<span>No matching posts</span>');
+  type('zzz'); await wait(300);
+  checks.noMatches = shown() && status.textContent === 'No matching posts' && press('ArrowDown') && !press('Enter');
+  answer = async () => new Response('oops', { status: 500 });
+  type('error'); await wait(300);
+  checks.failureCloses = !shown() && !press('Enter');
+  document.getElementById('out').textContent = JSON.stringify(checks);
+})();
+</script></body></html>

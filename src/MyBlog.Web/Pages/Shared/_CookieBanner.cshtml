@@ -1,0 +1,12 @@
+@* Shown and handled by analytics.js. Accept and Decline look the same on purpose, so neither is pushed. *@
+<section id="cookie-banner" class="surface sticky-bottom rounded-0 px-0 py-3" aria-label="Analytics cookies" tabindex="-1" hidden>
+    <div class="container d-flex flex-wrap gap-3 justify-content-between align-items-center">
+        <p class="mb-0">May this blog use Google Analytics cookies to see how it is read? Everything works the same if you decline.
+            <a asp-area="" asp-page="/Privacy">Privacy</a></p>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-primary" data-consent="declined">Decline</button>
+            <button type="button" class="btn btn-outline-primary" data-consent="accepted">Accept</button>
+        </div>
+    </div>
+</section>
+<script src="~/js/analytics.js" asp-append-version="true"></script>

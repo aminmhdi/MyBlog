@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- Browser check for wwwroot/js/analytics.js. Run tests/web/run-editor-test.ps1 analytics-test.html; every check must be true. -->
+<!-- The policy blocks the real tag, so a test run never reaches Google. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'"></head><body>
+<button id="cookie-settings" hidden></button>
+<section id="cookie-banner" tabindex="-1" hidden><button data-consent="declined"></button><button data-consent="accepted"></button></section>
+<pre id="out">pending</pre>
+<script src="/src/MyBlog.Web/wwwroot/js/analytics.js"></script>
+<script>
+// The outer page drives a copy of itself in a frame, so a reload can be tested too.
+if (top === window) (async () => {
+  const frame = document.createElement('iframe');
+  const loaded = () => new Promise(r => frame.addEventListener('load', r, { once: true }));
+  const $ = (s) => frame.contentDocument.querySelector(s);
+  const tag = () => $('script[src*="googletagmanager"]') !== null;
+  const asking = () => !$('#cookie-banner').hidden;
+  const open = async () => { const done = loaded(); frame.src = location.pathname + '?' + Math.random(); await done; };
+  localStorage.removeItem('analytics-consent');
+  document.body.append(frame);
+  const checks = {};
+
+  await open();
+  checks.asksFirstWithoutLoading = asking() && !tag();
+  $('[data-consent=accepted]').click();
+  checks.acceptLoads = tag() && !asking();
+  checks.advertisingDenied = frame.contentWindow.dataLayer[0][2].ad_storage === 'denied' && frame.contentWindow.dataLayer[1][0] === 'js';
+  await open();
+  checks.acceptRemembered = tag() && !asking();
+
+  document.cookie = '_ga=1; path=/';
+  document.cookie = '_ga_TEST=1; path=/';
+  document.cookie = 'other=1; path=/';
+  $('#cookie-settings').click();
+  checks.settingsReopens = asking();
+  const reloaded = loaded();
+  $('[data-consent=declined]').click();
+  await reloaded;
+  checks.declineUnloads = !tag() && !asking();
+  checks.declineRemovesOnlyGoogleCookies = !document.cookie.includes('_ga') && document.cookie.includes('other=1');
+  await open();
+  checks.declineRemembered = !tag() && !asking();
+  document.getElementById('out').textContent = JSON.stringify(checks);
+})();
+</script></body></html>

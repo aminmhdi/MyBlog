@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Post draft: What's new in .NET 11, and is it worth upgrading?</title>
+<style>
+  body { font: 1.1rem/1.7 Georgia, serif; max-width: 72ch; margin: 2rem auto; padding: 0 1rem; }
+  pre { background: #16203a; color: #e6ecf5; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: .85rem; }
+  aside { font: 1rem/1.5 system-ui, sans-serif; border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin-bottom: 2rem; }
+</style>
+</head>
+<body>
+<aside>
+  <p><strong>Title:</strong> What's new in .NET 11, and is it worth upgrading?</p>
+  <p><strong>Summary:</strong> Union types, leaner EF Core queries and a quicker CLI, plus the decimal change that can break your tests.</p>
+  <p><strong>Category:</strong> .NET</p>
+  <button type="button" onclick="getSelection().selectAllChildren(post); document.execCommand('copy')">Copy post body</button>
+</aside>
+
+<article id="post">
+<p>.NET 11 came out on 10 November 2026. It's a Standard Term Support release, and the usual advice is to skip those and wait for the next LTS. This year that advice is weaker than it sounds: .NET 10 is the LTS release, but both versions reach end of support on the same day, 14 November 2028. Staying on 10 doesn't buy you any extra time, so the choice comes down to features and risk.</p>
+<p>These are the changes I think matter most for web and API work, followed by what to check before you upgrade.</p>
+
+<h2>C# 15 finally has union types</h2>
+<p>A union says that a value is exactly one of a fixed set of types. That suits any method that can end in several ways, such as importing a post:</p>
+<pre>public record Imported(int PostId);
+public record Duplicate(string Slug);
+public record Rejected(string Reason);
+
+public union ImportResult(Imported, Duplicate, Rejected);</pre>
+<p>Each case converts to the union by itself, so the method can simply return <code>new Rejected("Missing title")</code>. The caller handles the result with a switch:</p>
+<pre>string message = result switch
+{
+    Imported i =&gt; $"Saved as #{i.PostId}",
+    Duplicate d =&gt; $"Already here: {d.Slug}",
+    Rejected r =&gt; $"Skipped: {r.Reason}",
+};</pre>
+<p>There is no default arm, because the compiler knows the full list. Add a fourth case next year and it points at every switch that forgot about it. By default that's only a warning, so I'd turn it into an error in the project file:</p>
+<pre>&lt;WarningsAsErrors&gt;$(WarningsAsErrors);CS8509&lt;/WarningsAsErrors&gt;</pre>
+<p>If the types already share a base class, use <code>closed</code> instead. A closed class can only be derived from inside its own assembly, so switches over it get the same check:</p>
+<pre>public closed record PaymentState;
+public record Pending : PaymentState;
+public record Paid(DateOnly At) : PaymentState;
+public record Failed(string Reason) : PaymentState;</pre>
+<p>One catch: <code>System.Text.Json</code> writes a union as the plain value, with no marker for which case it was. Reading it back fails if two cases are both JSON objects, unless you configure a classifier that tells them apart.</p>
+
+<h3>Two smaller additions</h3>
+<p>Collection expressions can now pass constructor arguments, so a case-insensitive set no longer needs the old syntax:</p>
+<pre>HashSet&lt;string&gt; tags = [with(StringComparer.OrdinalIgnoreCase), "dotnet", "DotNet", "csharp"];
+// tags.Count is 2</pre>
+<p>And <code>break</code> and <code>continue</code> can name the loop they mean, which replaces the "found it" flag in nested loops:</p>
+<pre>rows: foreach (var row in grid)
+{
+    foreach (var cell in row)
+    {
+        if (cell &lt; 0) break rows;
+    }
+}</pre>
+
+<h2>Less plumbing in the libraries</h2>
+<p>Running another program and reading its output used to mean wiring up events and hoping you'd avoided a deadlock. Now it's one call:</p>
+<pre>var git = await Process.RunAndCaptureTextAsync("git", ["rev-parse", "--short", "HEAD"]);
+if (git.ExitStatus.ExitCode == 0)
+    Console.WriteLine(git.StandardOutput.Trim());</pre>
+<p>A few more worth knowing about:</p>
+<ul>
+<li><strong>FullJoin</strong> in LINQ keeps the unmatched items from both sides, which is handy for comparing two lists.</li>
+<li><strong>Zstandard compression</strong> is built into <code>System.IO.Compression</code>, and ASP.NET Core's response compression supports it too.</li>
+<li><strong>StringStream</strong> and <strong>ReadOnlyMemoryStream</strong> let you hand a string or a buffer to an API that wants a <code>Stream</code>, without copying it into a <code>MemoryStream</code> first.</li>
+</ul>
+
+<h2>ASP.NET Core: validation that can wait for the database</h2>
+<p>Validation attributes were always synchronous, so a rule like "this email isn't taken" had to live somewhere else. In .NET 11 it can be an attribute:</p>
+<pre>public sealed class UniqueEmailAttribute : AsyncValidationAttribute
+{
+    protected override ValidationResult? IsValid(object? value, ValidationContext context) =&gt;
+        throw new InvalidOperationException("Use IsValidAsync.");
+
+    protected override async Task&lt;ValidationResult?&gt; IsValidAsync(
+        object? value, ValidationContext context, CancellationToken ct)
+    {
+        var users = context.GetRequiredService&lt;IUserService&gt;();
+        return value is string email &amp;&amp; await users.EmailExistsAsync(email, ct)
+            ? new ValidationResult("That email is already registered.")
+            : ValidationResult.Success;
+    }
+}</pre>
+<p>It works in Minimal APIs, once you call <code>AddValidation()</code>, and in Blazor forms. Keep the unique index in the database as well: two requests can still pass the check at the same moment.</p>
+
+<h2>EF Core 11: same queries, better SQL</h2>
+<p>The best part of EF Core 11 needs no code changes. Queries that include a related entity no longer carry joins and <code>ORDER BY</code> columns that did nothing. In Microsoft's own benchmarks, one split query ran 29% faster and one single query 22% faster. Your numbers will differ, so measure.</p>
+<p>Migrations improved too. You can create and apply one in a single step:</p>
+<pre>dotnet ef database update AddTags --add</pre>
+<p>The model snapshot also records the latest migration's ID now. If two branches each add a migration, you get a merge conflict in Git straight away, instead of a confusing database later.</p>
+
+<h2>A quicker command line</h2>
+<p>Part of the <code>dotnet</code> command is now compiled ahead of time, and the MSBuild server stays warm between builds. Both are on by default. You get this from installing the .NET 11 SDK, even while your project still targets .NET 10.</p>
+
+<h2>What I'd leave alone for now</h2>
+<p>Runtime Async moves <code>async</code>/<code>await</code> out of compiler-generated code and into the runtime. It gives much cleaner call stacks in debuggers and profilers, and .NET's own libraries already use it. For your own code it's still a preview feature, so try it in a branch rather than in production.</p>
+
+<h2>Check these before you upgrade</h2>
+<p>The one most likely to surprise you is converting <code>double</code> to <code>decimal</code>. It used to round to 15 significant digits, which hid the noise in the <code>double</code>. Now you get the exact value:</p>
+<pre>double price = 19.99;
+Console.WriteLine((decimal)price);
+// .NET 10: 19.99
+// .NET 11: 19.989999999999998436805981328</pre>
+<p>No setting brings the old behaviour back. Look for prices loaded as <code>double</code>, and for tests that pass something like <code>[InlineData(19.99)]</code> to a <code>decimal</code> parameter. Use <code>19.99m</code> wherever you mean a decimal.</p>
+<p>The rest are quicker to check:</p>
+<ul>
+<li><strong>Old processors.</strong> .NET 11 needs an x86-64-v2 CPU. Any x64 chip that Intel or AMD still supports is fine, but check very old servers, and virtual machines set to a basic CPU model.</li>
+<li><strong>SQL Server 2019 or older.</strong> EF Core 11 assumes SQL Server 2022 by default. On an older version, set <code>UseCompatibilityLevel(150)</code> or whatever level your database supports.</li>
+<li><strong>Entra ID sign-in to SQL Server.</strong> It moved to a separate package, <code>Microsoft.Data.SqlClient.Extensions.Azure</code>.</li>
+<li><strong>OpenAPI.</strong> Generated documents are now version 3.2. If your client generator can't read that yet, set an earlier version in <code>AddOpenApi</code>.</li>
+</ul>
+
+<h2>So, should you upgrade?</h2>
+<ul>
+<li><strong>On .NET 8 or 9:</strong> yes, and soon. Both went out of support on 10 November 2026. Moving to either 10 or 11 fixes that.</li>
+<li><strong>On .NET 10:</strong> there's no rush. Move when you want unions or the EF Core improvements, and run your tests with the decimal change in mind.</li>
+<li><strong>Starting something new:</strong> I'd start on 11, as long as your host and your main packages support it.</li>
+</ul>
+<p>This blog still runs on .NET 10, and nothing in the new release forces it to move. Union types are the feature that would tempt me.</p>
+
+<h3>Further reading</h3>
+<ul>
+<li><a href="https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/">Announcing .NET 11</a></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15">What's new in C# 15</a></li>
+<li><a href="https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/whatsnew">What's new in EF Core 11</a></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/11">Breaking changes in .NET 11</a></li>
+</ul>
+</article>
+
+<script>
+  // Put the plain HTML on the clipboard; the browser's own copy adds inline colours that the blog editor would keep.
+  const post = document.getElementById('post');
+  post.addEventListener('copy', e => {
+    e.clipboardData.setData('text/html', post.innerHTML);
+    e.clipboardData.setData('text/plain', post.innerText);
+    e.preventDefault();
+  });
+</script>
+</body>
+</html>

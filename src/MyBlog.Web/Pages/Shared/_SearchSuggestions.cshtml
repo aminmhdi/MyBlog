@@ -1,0 +1,23 @@
+@model PagedResult<PostSummaryDto>
+@* The options under the header search box, fetched by site.js while the reader types. *@
+@{
+    var query = Context.Request.Query["q"].ToString();
+}
+@for (var i = 0; i < Model.Items.Count; i++)
+{
+    var post = Model.Items[i];
+    <a class="dropdown-item" role="option" id="suggestion-@i" tabindex="-1" asp-page="/Posts/Details" asp-route-slug="@post.Slug">
+        <span>@post.Title</span> <span class="text-body-secondary">@post.CategoryName</span>
+    </a>
+}
+@if (Model.Items.Count == 0)
+{
+    <span class="dropdown-item-text text-body-secondary" role="option" aria-disabled="true">No matching posts</span>
+}
+else
+{
+    <hr class="dropdown-divider" aria-hidden="true" />
+    <a class="dropdown-item" role="option" id="suggestion-all" tabindex="-1" asp-page="/Index" asp-route-q="@query">
+        <span>See all results for “@query”</span>
+    </a>
+}
