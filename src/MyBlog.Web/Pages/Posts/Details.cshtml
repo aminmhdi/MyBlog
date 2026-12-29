@@ -3,6 +3,20 @@
 @{
     var p = Model.Post;
     ViewData["Title"] = p.Title;
+    ViewData["Description"] = p.Summary;
+    ViewData["Canonical"] = Url.PageLink(values: new { slug = p.Slug });
+    ViewData["OgType"] = "article";
+    var structuredData = new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BlogPosting",
+        ["headline"] = p.Title,
+        ["datePublished"] = p.PublishedAt.ToString("s") + "Z",
+        ["dateModified"] = p.UpdatedAt.ToString("s") + "Z",
+        ["author"] = new Dictionary<string, object?> { ["@type"] = "Person", ["name"] = p.AuthorName, ["url"] = Url.PageLink("/Index") },
+    };
+    if (p.CoverImagePath is not null)
+        ViewData["Image"] = structuredData["image"] = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}{p.CoverImagePath}";
     var signedIn = Model.CurrentUserId is not null;
     var isAdmin = User.IsInRole("Admin");
     var loginUrl = Url.Page("/Account/Login", new { area = "Identity", returnUrl = Url.Page("/Posts/Details", new { slug = p.Slug }) });
@@ -10,6 +24,11 @@
     {
         [ReactionType.Like] = "👍", [ReactionType.Love] = "❤️", [ReactionType.Laugh] = "😂", [ReactionType.Wow] = "😮", [ReactionType.Sad] = "😢",
     };
+}
+
+@section Head {
+    @* The serializer escapes <, > and &, so a title can't close the script element. *@
+    <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(structuredData))</script>
 }
 
 <article class="post-page">

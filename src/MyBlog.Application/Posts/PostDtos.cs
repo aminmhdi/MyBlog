@@ -3,10 +3,10 @@ using MyBlog.Domain.Enums;
 namespace MyBlog.Application.Posts;
 
 public record PostSummaryDto(int Id, string Title, string Slug, string Summary, string? CoverImagePath,
-    string CategoryName, string CategorySlug, DateTime PublishedAt);
+    string CategoryName, string CategorySlug, DateTime PublishedAt, DateTime UpdatedAt);
 
-public record PostDetailDto(int Id, string Title, string Slug, string Html, string? CoverImagePath,
-    string CategoryName, string CategorySlug, string AuthorName, DateTime PublishedAt,
+public record PostDetailDto(int Id, string Title, string Slug, string Summary, string Html, string? CoverImagePath,
+    string CategoryName, string CategorySlug, string AuthorName, DateTime PublishedAt, DateTime UpdatedAt,
     double? AverageRating, int RatingCount, IReadOnlyDictionary<ReactionType, int> ReactionCounts,
     ReactionType? MyReaction, int? MyRating, IReadOnlyList<TagDto> Tags);
 

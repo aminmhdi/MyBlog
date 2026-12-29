@@ -1,5 +1,9 @@
 @{
     var isAccountPage = ViewContext.RouteData.Values["area"] is not null;
+    var title = ViewData["Title"] is string pageTitle ? $"{pageTitle} - Amin Mohammadi" : "Amin Mohammadi - Software development blog";
+    var description = ViewData["Description"] as string;
+    var canonical = ViewData["Canonical"] ?? Url.PageLink();
+    var image = ViewData["Image"];
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -12,15 +16,33 @@
         @* Links in account emails carry secret codes; this keeps them out of the referrer that analytics reads on the next page. *@
         <meta name="referrer" content="strict-origin" />
     }
-    <title>@ViewData["Title"] - Amin Mohammadi</title>
+    <title>@title</title>
     <link rel="icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="alternate" type="application/rss+xml" title="Amin Mohammadi" href="~/feed.xml" />
     <script src="~/js/theme.js" asp-append-version="true"></script>
     <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2"
           crossorigin />
-    @if (ViewData["Description"] is string description)
+    @if (!string.IsNullOrEmpty(description))
     {
         <meta name="description" content="@description" />
+        <meta property="og:description" content="@description" />
+    }
+    @if (isAccountPage || ViewData["NoIndex"] is true)
+    {
+        <meta name="robots" content="noindex" />
+    }
+    else
+    {
+        <link rel="canonical" href="@canonical" />
+        <meta property="og:url" content="@canonical" />
+        <meta property="og:site_name" content="Amin Mohammadi" />
+        <meta property="og:type" content="@(ViewData["OgType"] ?? "website")" />
+        <meta property="og:title" content="@(ViewData["Title"] ?? title)" />
+        <meta name="twitter:card" content="@(image is null ? "summary" : "summary_large_image")" />
+        @if (image is not null)
+        {
+            <meta property="og:image" content="@image" />
+        }
     }
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
