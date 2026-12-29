@@ -142,6 +142,65 @@ a {
   color: var(--ink);
 }
 
+/* Header search: the box, and the suggestions site.js puts under it */
+.site-search {
+  position: relative;
+}
+.site-search .icon {
+  position: absolute;
+  top: 50%;
+  left: 0.6rem;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--slate);
+  pointer-events: none;
+}
+.site-search .form-control {
+  padding-left: 2.1rem;
+}
+.site-search .dropdown-menu {
+  top: 100%;
+  right: 0;
+  width: 100%;
+}
+.site-search .dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.site-search .dropdown-item > :first-child {
+  min-width: 0; /* a long title wraps; the category keeps its width */
+}
+.site-search [aria-selected="true"] {
+  background: var(--bs-primary-bg-subtle);
+}
+@media (min-width: 992px) {
+  .site-header .navbar-collapse {
+    min-width: 0; /* lets the box shrink beside a long account name */
+  }
+  .site-search {
+    width: 17rem;
+  }
+  .site-search .dropdown-menu {
+    width: 24rem;
+  }
+}
+@media (max-width: 991.98px) {
+  /* Phone menu: the search box comes last. Bootstrap's open menu is a plain block, which can't reorder its items. */
+  .site-header .navbar-collapse:is(.show, .collapsing) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .site-search {
+    order: 1;
+    width: 100%;
+  }
+}
+
 /* Account menu: the signed-in name, in the site header and the admin sidebar */
 .account-menu .text-truncate {
   max-width: 14rem;

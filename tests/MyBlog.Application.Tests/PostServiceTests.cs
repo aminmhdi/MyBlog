@@ -87,6 +87,20 @@ public class PostServiceTests
     }
 
     [Fact]
+    public async Task GetPublishedAsync_VeryLongSearch_FindsNothing()
+    {
+        var (db, service, author, cat) = await SetupAsync();
+        using var _ = db;
+        await service.SetPublishedAsync(await service.SaveAsync(Draft(cat), author.Id), true);
+
+        // Databases reject long LIKE patterns: SQL Server over 4,000 characters, SQLite (used here) over 50,000.
+        var page = await service.GetPublishedAsync(1, 10, null, new string('a', 60_000));
+
+        Assert.Empty(page.Items);
+        Assert.Equal(0, page.TotalCount);
+    }
+
+    [Fact]
     public async Task GetPublishedBySlugAsync_DraftReturnsNull()
     {
         var (db, service, author, cat) = await SetupAsync();
