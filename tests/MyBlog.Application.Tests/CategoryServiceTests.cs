@@ -1,5 +1,7 @@
 using MyBlog.Application.Categories;
 using MyBlog.Application.Common;
+using MyBlog.Domain.Entities;
+using MyBlog.Domain.Enums;
 
 namespace MyBlog.Application.Tests;
 
@@ -26,5 +28,28 @@ public class CategoryServiceTests
 
         Assert.Equal("dot-net", list.Single(c => c.Id == id).Slug);
         Assert.Equal(0, list.Single(c => c.Id == id).PostCount);
+    }
+
+    [Fact]
+    public async Task ListWithLatestPost_PicksNewestPublished_AndSkipsCategoriesWithoutOne()
+    {
+        using var db = TestDb.Create();
+        var author = await TestDb.AddUserAsync(db);
+        Post NewPost(string slug, int day, PostStatus status = PostStatus.Published) => new()
+        {
+            Title = slug, Slug = slug, AuthorId = author.Id, Status = status, PublishedAt = new DateTime(2026, 1, day),
+        };
+        db.Categories.AddRange(
+            new Category { Name = "Web", Slug = "web", Posts = [NewPost("web-only", 9)] },
+            // An unpublished post keeps its date, so the newest date here belongs to a draft.
+            new Category { Name = "Dot Net", Slug = "dot-net", Posts = [NewPost("old", 1), NewPost("new", 5), NewPost("mid", 3), NewPost("draft", 8, PostStatus.Draft)] },
+            new Category { Name = "Drafts", Slug = "drafts", Posts = [NewPost("hidden", 7, PostStatus.Draft)] },
+            new Category { Name = "Empty", Slug = "empty" });
+        await db.SaveChangesAsync();
+
+        var list = await new CategoryService(db).ListWithLatestPostAsync();
+
+        Assert.Equal([("dot-net", 3, "new"), ("web", 1, "web-only")],
+            list.Select(c => (c.Category.Slug, c.Category.PostCount, c.LatestPost.Slug)));
     }
 }

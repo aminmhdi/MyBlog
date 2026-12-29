@@ -1,7 +1,4 @@
-@using MyBlog.Application.Categories
-@inject ICategoryService CategoryService
 @{
-    var categories = await CategoryService.ListAsync();
     var isAccountPage = ViewContext.RouteData.Values["area"] is not null;
 }
 <!DOCTYPE html>
@@ -43,25 +40,11 @@
                     <div class="collapse navbar-collapse" id="mainNav">
                         <ul class="navbar-nav me-auto">
                             <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Home</a></li>
-                            @if (categories.Count > 0)
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Categories">Categories</a></li>
+                            @if (User.IsInRole("Admin"))
                             {
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                                       aria-expanded="false">Categories</a>
-                                    <ul class="dropdown-menu">
-                                        @foreach (var c in categories)
-                                        {
-                                            <li><a class="dropdown-item" asp-area="" asp-page="/Category"
-                                                   asp-route-slug="@c.Slug">@c.Name <span
-                                                class="text-body-secondary">(@c.PostCount)</span></a></li>
-                                            }
-                                        </ul>
-                                    </li>
-                                }
-                                @if (User.IsInRole("Admin"))
-                                {
-                                    <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-page="/Index">Admin</a></li>
-                                }
+                                <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-page="/Index">Admin</a></li>
+                            }
                             </ul>
                             <form class="site-search me-lg-3 my-2 my-lg-0" role="search" method="get" asp-area="" asp-page="/Index">
                                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20" /></svg>

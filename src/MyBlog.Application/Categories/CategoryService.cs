@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MyBlog.Application.Common;
+using MyBlog.Application.Posts;
 using MyBlog.Domain.Entities;
 using MyBlog.Domain.Enums;
 
@@ -10,6 +11,16 @@ public class CategoryService(IAppDbContext db) : ICategoryService
     public async Task<IReadOnlyList<CategoryDto>> ListAsync() =>
         await db.Categories.OrderBy(c => c.Name)
             .Select(c => new CategoryDto(c.Id, c.Name, c.Slug, c.Posts.Count(p => p.Status == PostStatus.Published)))
+            .ToListAsync();
+
+    public async Task<IReadOnlyList<CategoryLatestPostDto>> ListWithLatestPostAsync() =>
+        await db.Categories.Where(c => c.Posts.Any(p => p.Status == PostStatus.Published)).OrderBy(c => c.Name)
+            .Select(c => new CategoryLatestPostDto(
+                new CategoryDto(c.Id, c.Name, c.Slug, c.Posts.Count(p => p.Status == PostStatus.Published)),
+                c.Posts.Where(p => p.Status == PostStatus.Published).OrderByDescending(p => p.PublishedAt)
+                    .Select(p => new PostSummaryDto(p.Id, p.Title, p.Slug, p.Summary, p.CoverImagePath,
+                        p.Category.Name, p.Category.Slug, p.PublishedAt!.Value))
+                    .First()))
             .ToListAsync();
 
     public Task<CategoryDto?> GetBySlugAsync(string slug) =>

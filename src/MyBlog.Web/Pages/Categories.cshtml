@@ -1,0 +1,32 @@
+@page "/categories"
+@model CategoriesModel
+@{
+    ViewData["Title"] = "Categories";
+    ViewData["Description"] = "Every category on this site, with the latest post in each.";
+}
+<h1 class="h3 mb-4">Categories</h1>
+@if (Model.Categories.Count == 0)
+{
+    <p class="text-body-secondary">Nothing here yet.</p>
+    return;
+}
+<ul class="post-rows">
+    @foreach (var (category, post) in Model.Categories)
+    {
+        <li class="post-row category-row">
+            <div>
+                <h2><a class="post-title-link" asp-page="/Category" asp-route-slug="@category.Slug">@category.Name</a></h2>
+                <span class="post-date">@category.PostCount @(category.PostCount == 1 ? "post" : "posts")</span>
+            </div>
+            <div>
+                <time class="post-date" datetime="@post.PublishedAt.ToString("o")">@post.PublishedAt.ToString("d MMMM yyyy")</time>
+                <h3><a class="post-title-link" asp-page="/Posts/Details" asp-route-slug="@post.Slug">@post.Title</a></h3>
+                <p>@post.Summary</p>
+            </div>
+            @if (post.CoverImagePath is not null)
+            {
+                <a asp-page="/Posts/Details" asp-route-slug="@post.Slug" tabindex="-1" aria-hidden="true"><img src="@post.CoverImagePath" alt="" /></a>
+            }
+        </li>
+    }
+</ul>
