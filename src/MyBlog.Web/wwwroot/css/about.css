@@ -1,0 +1,458 @@
+/* About page. The styles are the finished page; all motion is in the last block, for browsers and visitors that want it. */
+
+@property --w {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+@property --n {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --sea: var(--fill);
+}
+[data-bs-theme="dark"] {
+  --sea: #2c3f9f;
+}
+body {
+  overflow-x: clip; /* the full-width bands are as wide as the window plus its scrollbar */
+}
+
+/* Full-width bands whose content still lines up with the header */
+.sea,
+.results {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  print-color-adjust: exact; /* white text needs its background on paper too */
+}
+
+/* Opening */
+.sea {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  min-height: 85svh; /* keeps the results below the first screen, so their bars start when you scroll */
+  margin-top: -1rem; /* up to the header */
+  padding-block: 2rem 30svh;
+}
+.sea img {
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px var(--surface),
+    0 0 0 7px var(--line);
+  flex: none;
+}
+.sea div {
+  flex: 1;
+  min-width: 0;
+}
+.sea h1 {
+  margin: 0 0 0.5rem;
+}
+.ink-name {
+  display: block;
+  width: 100%;
+  max-width: 54rem;
+  overflow: visible;
+  color: var(--ink);
+}
+.ink-name text {
+  font: 700 100px var(--sans);
+  letter-spacing: -0.02em;
+  fill: currentColor;
+}
+.sea p {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.6;
+  max-width: 58ch;
+  margin: 0;
+}
+.wave {
+  --length: 900px;
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  bottom: -2px;
+  width: calc(100% + var(--length));
+  height: 32svh;
+  background: color-mix(in srgb, var(--sea) 16%, var(--mist));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 100' preserveAspectRatio='none'%3E%3Cpath d='M0 20Q200-16 400 20T800 20V100H0Z'/%3E%3C/svg%3E")
+    0 -1px / var(--length) 100% repeat-x; /* 1px up: at some zoom levels the tile's bottom edge shows as a line along its top */
+}
+.wave:nth-of-type(2) {
+  --length: 700px;
+  height: 23svh;
+  background: color-mix(in srgb, var(--sea) 45%, var(--mist));
+}
+.wave:nth-of-type(3) {
+  --length: 1100px;
+  height: 14svh;
+  background: var(--sea);
+}
+.sea-pause {
+  display: none;
+  position: absolute;
+  right: 1rem;
+  bottom: 0.75rem;
+  color: #fff;
+  font-size: 0.85rem;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sea-pause input {
+  color-scheme: light; /* a white box on the blue in both themes */
+}
+.sea-pause :focus-visible {
+  outline-color: #fff;
+}
+
+/* Results: under the surface */
+.results {
+  --sand-on-sea: #e7dccb; /* the light theme's sand in both themes: the band is dark in both */
+  background: var(--sea);
+  color: #fff;
+  margin-top: -1px; /* no gap below the waves at any zoom level */
+  padding-block: 3.5rem 5rem;
+}
+.results h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin-bottom: 2.5rem;
+}
+.result {
+  --w: var(--w1);
+  --n: var(--n1);
+  display: grid;
+  gap: 1rem 3rem;
+  padding-block: 1.75rem;
+}
+.result h3 {
+  font-size: 1.3rem;
+}
+.result p {
+  font-family: var(--serif);
+  max-width: 45ch;
+  margin: 0;
+}
+.result del {
+  text-decoration: none;
+  background: linear-gradient(var(--sand-on-sea), var(--sand-on-sea)) 0 58% / 100% 3px no-repeat;
+}
+.result ins {
+  text-decoration: none;
+}
+.result dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  margin: 0;
+}
+.result dt {
+  font-weight: 500;
+}
+.result dd {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding-right: 8rem; /* room for the number beside a full-length bar */
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  flex: none;
+  width: var(--w);
+  height: 1.5rem;
+  background: var(--sand-on-sea);
+  border: 1px solid var(--sand-on-sea);
+  border-radius: 0 4px 4px 0;
+}
+.bar-before {
+  width: var(--w0);
+  background: none;
+  border-color: #fff;
+}
+.count::before {
+  counter-reset: n var(--n);
+  content: counter(n);
+}
+@media (min-width: 768px) {
+  .result {
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+  }
+}
+
+/* Career: the ink runs out of the sea and down the page */
+.career ol,
+.career ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.stretch {
+  position: relative;
+  padding: 0 0 3.5rem 5.5rem;
+}
+.stretch > p {
+  font-family: var(--serif);
+  color: var(--slate);
+  margin: 0.25rem 0 0;
+}
+.stretch h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  padding-top: 3.5rem;
+  margin: 0;
+}
+.ink-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3.5rem;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fill);
+  stroke-width: 4;
+}
+.stretch:nth-child(even) .ink-line {
+  transform: scaleX(-1);
+}
+li.stretch::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 1.75rem;
+  top: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: -0.55rem;
+  border-radius: 50%;
+  background: var(--fill);
+  print-color-adjust: exact;
+}
+.job {
+  display: grid;
+  gap: 1rem 3rem;
+  margin-top: -0.75rem; /* the company name level with its dot */
+}
+.job h3 {
+  font-size: 1.5rem;
+  margin: 0 0 0.25rem;
+}
+.job p {
+  margin: 0;
+}
+.job ul {
+  font-family: var(--serif);
+  line-height: 1.6;
+  max-width: 65ch;
+}
+.job li + li {
+  margin-top: 0.6rem;
+}
+@media (min-width: 992px) {
+  .job {
+    grid-template-columns: 2fr 3fr;
+  }
+}
+@media (max-width: 575.98px) {
+  .stretch {
+    padding-left: 3.25rem;
+  }
+  .ink-line {
+    width: 2rem;
+  }
+  li.stretch::before {
+    left: 1rem;
+  }
+}
+
+/* Skills, education and links */
+.background {
+  border-top: 3px solid var(--sand);
+  padding-top: 2.5rem;
+}
+.background h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+.background dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem 2.5rem;
+  margin-bottom: 3rem;
+}
+.background dt {
+  font-weight: 600;
+}
+.background dd {
+  font-family: var(--serif);
+  color: var(--slate);
+  margin: 0;
+}
+.background .social-links {
+  gap: 0.25rem 1.5rem;
+}
+.background .social-links a {
+  font-size: 1rem;
+}
+.background .social-links a::after {
+  content: attr(title); /* the names, which the footer's copy of this list leaves out */
+}
+
+@media (max-width: 767.98px) {
+  .sea {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+  .sea div {
+    flex: none;
+    width: 100%;
+  }
+  .sea img {
+    width: 128px;
+    height: 128px;
+  }
+  .sea p {
+    font-size: 1.05rem;
+  }
+}
+
+/* Motion */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .wave {
+    animation: drift 22s linear infinite;
+  }
+  .wave:nth-of-type(2) {
+    animation-duration: 15s;
+    animation-direction: reverse;
+  }
+  .wave:nth-of-type(3) {
+    animation-duration: 28s;
+  }
+  .sea-pause {
+    display: flex;
+  }
+  .sea:has(:checked) .wave {
+    animation-play-state: paused;
+  }
+
+  /* The outline of the name is drawn from left to right, then filled with ink */
+  .ink-name {
+    mask: linear-gradient(90deg, #000 50%, transparent 54%) 0 0 / 220% 100%;
+    animation: write 2.2s ease-in-out backwards;
+  }
+  .ink-name text {
+    stroke: currentColor;
+    stroke-width: 0;
+    animation: outline 3s ease-out backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    .result {
+      view-timeline: --result block;
+      animation: result linear both;
+      animation-timeline: --result;
+      animation-range: entry 100% cover 45%;
+    }
+    .result del {
+      animation: strike linear both;
+      animation-timeline: --result;
+      animation-range: entry 100% cover 30%;
+    }
+    .result ins {
+      mask: linear-gradient(90deg, #000 50%, transparent 54%) 0 0 / 220% 100%;
+      animation: write linear both;
+      animation-timeline: --result;
+      animation-range: cover 30% cover 45%;
+    }
+
+    /* The tip of the line stays three quarters down the window: the insets leave no height between them */
+    .stretch {
+      view-timeline: --stretch block;
+      view-timeline-inset: 75% 25%;
+    }
+    .ink-line {
+      animation: draw linear both;
+      animation-timeline: --stretch;
+    }
+    li.stretch::before {
+      animation: blot linear both;
+      animation-timeline: --stretch;
+      animation-range: cover 0% cover 3rem;
+    }
+    .job {
+      animation: appear linear both;
+      animation-timeline: --stretch;
+      animation-range: cover 0% cover 7rem;
+    }
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(calc(-1 * var(--length)));
+  }
+}
+@keyframes write {
+  from {
+    mask-position: 100% 0;
+  }
+}
+@keyframes outline {
+  from {
+    stroke-width: 2;
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+    fill-opacity: 0;
+  }
+  70% {
+    stroke-width: 2;
+    stroke-dasharray: 420;
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+  }
+}
+@keyframes result {
+  from {
+    --w: var(--w0);
+    --n: var(--n0);
+  }
+}
+@keyframes strike {
+  from {
+    background-size: 0 3px;
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 -1rem 100%);
+  }
+  to {
+    clip-path: inset(0 -1rem);
+  }
+}
+@keyframes blot {
+  from {
+    scale: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

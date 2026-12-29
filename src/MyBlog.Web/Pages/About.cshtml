@@ -1,0 +1,166 @@
+@page "/about"
+@{
+    ViewData["Title"] = "About";
+    ViewData["Description"] = "Amin Mohammadi is a full-stack .NET developer at Vodafone in Turkey, with over nine years of experience building web applications and APIs.";
+
+    (string Company, string About, string From, string To, string[] Points)[] jobs =
+    [
+        ("Vodafone, Turkey", "International telecom provider", "December 2021", "now",
+        [
+            "Worked on service level reports that now take 80% less time to prepare.",
+            "Brought the details of third-party employees into one place, so a full report takes less than half the time.",
+            "Promoted within 11 months.",
+        ]),
+        ("Chargoon, Iran", "Office automation and business planning software", "December 2020", "December 2021",
+        [
+            "Designed and built a contract management module used by more than 100 customers.",
+            "Moved code from .NET Framework 4.8 to .NET Core 3.1.",
+            "Reworked the database design, which made queries 50% more efficient.",
+            "Trained and mentored five intern developers through code reviews and questions.",
+        ]),
+        ("Rashin, Iran", "Entertainment startup for streaming and games", "July 2018", "December 2020",
+        [
+            "Redesigned a dashboard project that had already failed, and finished it in four months.",
+            "Built a visual SQL query builder that halved the time developers spent on custom reports.",
+            "Connected bank payment gateways so customers could pay online, which raised sales by up to 70%.",
+            "Set up Azure DevOps pipelines that deploy clustered apps in three clicks.",
+        ]),
+        ("Eligasht, Iran", "Travel agency", "May 2016", "July 2018",
+        [
+            "Worked with Amadeus, the international flight reservation system, to buy flights for customers.",
+            "Kept the company's hotel data in step with GIATA, the world's largest hotel database, which raised the accuracy of booked hotels by more than 98%.",
+            "Built a management panel for sending text messages and email to customers.",
+        ]),
+        ("Meyar, Iran", "Investment consultancy", "May 2013", "April 2014",
+        [
+            "Designed and built a customer portal with Web Forms.",
+            "Gave consultants a place to submit their market and stock analysis.",
+            "Created an accounting system that does its calculations and reports automatically.",
+        ]),
+    ];
+
+    (string Group, string Skills)[] skills =
+    [
+        ("Languages", "C#, JavaScript, T-SQL, Java"),
+        (".NET", ".NET Core, EF Core, Dapper, Blazor, REST APIs"),
+        ("Front end", "React, Bootstrap"),
+        ("Databases", "PostgreSQL, MongoDB"),
+        ("Delivery", "Docker, Azure, Jenkins, Git"),
+        ("Ways of working", "Scrum, SOLID principles, design patterns, unit and integration tests"),
+    ];
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/about.css" asp-append-version="true" />
+}
+<section class="sea">
+    <img src="~/img/avatar.jpg" alt="" width="176" height="176" />
+    <div>
+        <h1>
+            <svg class="ink-name" viewBox="0 0 872 104" role="img" aria-label="Amin Mohammadi">
+                <text x="2" y="80">Amin Mohammadi</text>
+            </svg>
+        </h1>
+        <p>I'm a full-stack .NET developer at Vodafone in Turkey. For over nine years I've built web applications and
+            APIs for telecom, <span class="text-nowrap">e-commerce</span>, travel and entertainment companies.</p>
+        </div>
+        <span class="wave"></span>
+        <span class="wave"></span>
+        <span class="wave"></span>
+        <label class="sea-pause"><input type="checkbox" autocomplete="off" /> Pause the waves</label>
+    </section>
+
+    <section class="results">
+        <h2>Three results from Vodafone</h2>
+        <article class="result" style="--w0: 100%; --w1: 20%; --n0: 20; --n1: 4">
+            <div>
+                <h3>Creating a test customer</h3>
+                <p>I built a tool that does the manual work automatically.</p>
+            </div>
+            <dl>
+                <dt>Before</dt>
+                <dd><span class="bar bar-before"></span> 20 min</dd>
+                <dt>Now</dt>
+                <dd><span class="bar"></span> <span class="visually-hidden">4 min</span><span class="count"
+                                                                                                  aria-hidden="true"> min</span></dd>
+                </dl>
+            </article>
+            <article class="result" style="--w0: 100%; --w1: 10%; --n0: 0; --n1: 90">
+                <div>
+                    <h3>Preparing a customer's bill</h3>
+                    <p>I designed and built an easy-to-use single-page application for it.</p>
+                </div>
+                <dl>
+                    <dt>Before</dt>
+                    <dd><span class="bar bar-before"></span></dd>
+                    <dt>Now</dt>
+                    <dd><span class="bar"></span> <span class="visually-hidden">90% less time</span><span class="count"
+                                                                                                              aria-hidden="true">% less time</span></dd>
+                    </dl>
+                </article>
+                <article class="result" style="--w0: 33.33%; --w1: 100%; --n0: 0; --n1: 200">
+                    <div>
+                        <h3>From <del>.NET Framework 4.6</del> to <ins>.NET 8</ins></h3>
+                        <p>I moved and refactored a Web Forms application. Its transaction performance rose by over 200%.</p>
+                    </div>
+                    <dl>
+                        <dt>Before</dt>
+                        <dd><span class="bar bar-before"></span></dd>
+                        <dt>Now</dt>
+                        <dd><span class="bar"></span> <span class="visually-hidden">over 200% more</span><span class="count"
+                                                                                                                   aria-hidden="true">% more</span></dd>
+                        </dl>
+                    </article>
+                </section>
+
+                <section class="career">
+                    <div class="stretch">
+                        <partial name="_InkLine" />
+                        <h2>Career</h2>
+                        <p>Five companies, always as a software engineer.</p>
+                    </div>
+                    <ol>
+                        @foreach (var job in jobs)
+                        {
+                            <li class="stretch">
+                                <partial name="_InkLine" />
+                                <div class="job">
+                                    <div>
+                                        <h3>@job.Company</h3>
+                                        <p>@job.About</p>
+                                        <p class="post-date">@job.From to @job.To</p>
+                                    </div>
+                                    <ul>
+                                        @foreach (var point in job.Points)
+                                        {
+                                            <li>@point</li>
+                                        }
+                                    </ul>
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                </section>
+
+                <section class="background">
+                    <h2>Skills</h2>
+                    <dl>
+                        @foreach (var (group, names) in skills)
+                        {
+                            <div>
+                                <dt>@group</dt>
+                                <dd>@names</dd>
+                            </div>
+                        }
+                    </dl>
+                    <h2>Education and languages</h2>
+                    <dl>
+                        <div>
+                            <dt>Bachelor's degree in Computer Engineering</dt>
+                            <dd>Islamic University of Roudehen, Tehran, 2009 to 2014</dd>
+                        </div>
+                        <div>
+                            <dt>Languages I speak</dt>
+                            <dd>Persian (native), English (advanced), Turkish (intermediate)</dd>
+                        </div>
+                    </dl>
+                </section>
