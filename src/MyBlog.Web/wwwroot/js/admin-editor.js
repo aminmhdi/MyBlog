@@ -1,3 +1,19 @@
+// The publish time is typed in local time and sent as UTC. The field starts disabled, so without this script a time can't be typed and then ignored.
+(function () {
+    const local = document.getElementById('publish-local');
+    const utc = document.getElementById('Input_PublishAt');
+    if (!local || !utc) return;
+
+    if (utc.value) {
+        const at = new Date(utc.value);
+        local.value = new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+    local.form.addEventListener('submit', () => {
+        utc.value = local.value ? new Date(local.value).toISOString() : '';
+    });
+    local.disabled = false;
+})();
+
 // Quill rich-text editor for the admin post form. Images are uploaded to /Admin/Uploads and inserted by URL.
 (function () {
     const form = document.getElementById('post-form');

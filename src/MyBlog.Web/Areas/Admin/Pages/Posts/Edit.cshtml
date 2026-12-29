@@ -2,7 +2,8 @@
 @model MyBlog.Web.Areas.Admin.Pages.Posts.EditModel
 @{
     var isNew = Model.Input.Id == 0;
-    var published = Model.Status == PostStatus.Published;
+    var scheduled = Model.Row is { IsScheduled: true };
+    var live = Model.Row is { Status: PostStatus.Published, IsScheduled: false };
     ViewData["Title"] = isNew ? "New post" : "Edit post";
 }
 @section Head {
@@ -37,23 +38,44 @@
             <section class="panel mb-3">
                 <header class="panel-head">
                     <h2>Status</h2>
-                    @if (Model.Status is { } status) { <partial name="_PostStatus" model="status" /> }
+                    @if (Model.Row is { } row) { <partial name="_PostStatus" model="row" /> }
                     else { <span class="text-body-secondary">Not saved yet</span> }
                 </header>
-                <div class="panel-body pt-0 d-flex flex-wrap gap-2">
-                    @* Save stays the first submit button in the form, so pressing Enter saves and never publishes. *@
-                    <button type="submit" class="btn btn-primary">@(published ? "Save changes" : "Save draft")</button>
-                    <button type="submit" name="publish" value="@(published ? "false" : "true")" class="btn btn-outline-primary">@(published ? "Unpublish" : "Publish")</button>
-                    @if (published && Model.Slug is not null)
+                <div class="panel-body pt-0">
+                    @if (!live)
                     {
-                        <a class="btn btn-quiet" asp-area="" asp-page="/Posts/Details" asp-route-slug="@Model.Slug" target="_blank">View</a>
+                        <label for="publish-local" class="form-label">Publish on @(scheduled ? "" : "(optional)")</label>
+                        @* admin-editor.js copies this local time to the hidden UTC field. *@
+                        <input type="datetime-local" id="publish-local" class="form-control" max="2099-12-31T23:59" aria-describedby="publish-help" disabled />
+                        <input type="hidden" asp-for="Input.PublishAt" asp-format="{0:yyyy-MM-ddTHH:mm:ssZ}" />
+                        <div id="publish-help" class="form-text mb-3">Your local time. @(scheduled ? "To cancel, use Move to drafts." : "Leave empty to publish right away.")</div>
                     }
+                    <div class="d-flex flex-wrap gap-2">
+                        @* Save stays the first submit button in the form, so pressing Enter saves and never publishes. *@
+                        <button type="submit" class="btn btn-primary">@(live || scheduled ? "Save changes" : "Save draft")</button>
+                        @if (scheduled)
+                        {
+                            <button type="submit" name="publishNow" value="true" class="btn btn-outline-primary">Publish now</button>
+                            <button type="submit" name="publish" value="false" class="btn btn-quiet">Move to drafts</button>
+                        }
+                        else
+                        {
+                            <button type="submit" name="publish" value="@(live ? "false" : "true")" class="btn btn-outline-primary">@(live ? "Unpublish" : "Publish")</button>
+                        }
+                        @if (live)
+                        {
+                            <a class="btn btn-quiet" asp-area="" asp-page="/Posts/Details" asp-route-slug="@Model.Row!.Slug" target="_blank">View</a>
+                        }
+                    </div>
                 </div>
             </section>
             <section class="panel mb-3">
                 <div class="panel-body">
                     <label asp-for="Input.CategoryId" class="form-label">Category</label>
                     <select asp-for="Input.CategoryId" asp-items="Model.CategoryOptions" class="form-select mb-3" required></select>
+                    <label asp-for="Input.Tags" class="form-label">Tags</label>
+                    <input asp-for="Input.Tags" class="form-control" autocomplete="off" aria-describedby="tags-help" />
+                    <div id="tags-help" class="form-text mb-3">Separate with commas, up to 10</div>
                     <label asp-for="CoverImage" class="form-label">Cover image</label>
                     @if (Model.Input.CoverImagePath is not null)
                     {

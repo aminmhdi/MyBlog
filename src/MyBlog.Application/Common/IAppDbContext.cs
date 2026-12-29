@@ -7,6 +7,7 @@ public interface IAppDbContext
 {
     DbSet<Category> Categories { get; }
     DbSet<Post> Posts { get; }
+    DbSet<Tag> Tags { get; }
     DbSet<Comment> Comments { get; }
     DbSet<Reaction> Reactions { get; }
     DbSet<Rating> Ratings { get; }

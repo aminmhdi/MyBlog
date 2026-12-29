@@ -25,7 +25,8 @@ public static class TestDb
         return user;
     }
 
-    public static async Task<(User user, Post post)> SeedPostAsync(AppDbContext db, PostStatus status = PostStatus.Published)
+    public static async Task<(User user, Post post)> SeedPostAsync(AppDbContext db, PostStatus status = PostStatus.Published,
+        DateTime? publishedAt = null)
     {
         var user = await AddUserAsync(db);
         var category = await db.Categories.FirstOrDefaultAsync() ?? new Category { Name = "General", Slug = "general" };
@@ -33,7 +34,7 @@ public static class TestDb
         {
             Title = "Post", Slug = "post-" + Guid.NewGuid().ToString("N"), Summary = "s", Content = "<p>c</p>",
             Category = category, AuthorId = user.Id, Status = status,
-            PublishedAt = status == PostStatus.Published ? DateTime.UtcNow : null,
+            PublishedAt = publishedAt ?? (status == PostStatus.Published ? DateTime.UtcNow : null),
             CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow,
         };
         db.Posts.Add(post);

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MyBlog.Application.Common;
+using MyBlog.Application.Posts;
 using MyBlog.Domain.Entities;
-using MyBlog.Domain.Enums;
 
 namespace MyBlog.Application.Comments;
 
@@ -28,7 +28,7 @@ public class CommentService(IAppDbContext db) : ICommentService
     {
         body = (body ?? "").Trim();
         if (body.Length == 0) throw new ValidationException("Comment must not be empty.");
-        if (!await db.Posts.AnyAsync(p => p.Id == postId && p.Status == PostStatus.Published))
+        if (!await db.Posts.Where(PostQueries.IsPublic()).AnyAsync(p => p.Id == postId))
             throw new ValidationException("Post not found.");
 
         int? parentId = null;

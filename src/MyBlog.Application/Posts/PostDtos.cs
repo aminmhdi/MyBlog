@@ -8,7 +8,12 @@ public record PostSummaryDto(int Id, string Title, string Slug, string Summary, 
 public record PostDetailDto(int Id, string Title, string Slug, string Html, string? CoverImagePath,
     string CategoryName, string CategorySlug, string AuthorName, DateTime PublishedAt,
     double? AverageRating, int RatingCount, IReadOnlyDictionary<ReactionType, int> ReactionCounts,
-    ReactionType? MyReaction, int? MyRating);
+    ReactionType? MyReaction, int? MyRating, IReadOnlyList<TagDto> Tags);
+
+public record TagDto(string Name, string Slug);
+
+public record PostFeedDto(string Title, string Slug, string Summary, string CategoryName, DateTime PublishedAt,
+    IReadOnlyList<string> Tags);
 
 public class PostEditDto
 {
@@ -17,7 +22,15 @@ public class PostEditDto
     public string Summary { get; set; } = "";
     public string Content { get; set; } = "";
     public int CategoryId { get; set; }
+    /// <summary>Tag names separated by commas.</summary>
+    public string? Tags { get; set; }
     public string? CoverImagePath { get; set; }
+    /// <summary>When a scheduled post goes live (UTC); null for drafts and live posts.</summary>
+    public DateTime? PublishAt { get; set; }
 }
 
-public record PostAdminRowDto(int Id, string Title, string Slug, PostStatus Status, string CategoryName, DateTime UpdatedAt);
+public record PostAdminRowDto(int Id, string Title, string Slug, PostStatus Status, string CategoryName, DateTime UpdatedAt,
+    DateTime? PublishedAt)
+{
+    public bool IsScheduled => Status == PostStatus.Published && PublishedAt > DateTime.UtcNow;
+}

@@ -52,4 +52,22 @@ public class CategoryServiceTests
         Assert.Equal([("dot-net", 3, "new"), ("web", 1, "web-only")],
             list.Select(c => (c.Category.Slug, c.Category.PostCount, c.LatestPost.Slug)));
     }
+
+    [Fact]
+    public async Task ScheduledPosts_AreNotCountedOrListed()
+    {
+        using var db = TestDb.Create();
+        await TestDb.SeedPostAsync(db, publishedAt: DateTime.UtcNow.AddHours(1));
+        var service = new CategoryService(db);
+
+        Assert.Empty(await service.ListWithLatestPostAsync());
+        Assert.Equal(0, (await service.ListAsync()).Single().PostCount);
+        Assert.Equal(0, (await service.GetBySlugAsync("general"))!.PostCount);
+
+        var (_, live) = await TestDb.SeedPostAsync(db);
+
+        var (category, latest) = (await service.ListWithLatestPostAsync()).Single();
+        Assert.Equal(1, category.PostCount);
+        Assert.Equal(live.Slug, latest.Slug);
+    }
 }

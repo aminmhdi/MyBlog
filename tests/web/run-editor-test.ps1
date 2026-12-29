@@ -6,6 +6,7 @@ try {
     Start-Sleep 2
     $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
     $profile = Join-Path $env:TEMP "myblog-edge-test"
+    Remove-Item $profile -Recurse -Force -ErrorAction SilentlyContinue # a kept profile serves old scripts from its cache
     $dom = & $edge --headless=new --disable-gpu "--user-data-dir=$profile" --no-first-run --virtual-time-budget=5000 --dump-dom "http://127.0.0.1:8765/tests/web/$page" 2>$null | Out-String
     if ($dom -match '(?s)<pre id="out">(.*?)</pre>') { [System.Net.WebUtility]::HtmlDecode($Matches[1]) } else { "NO OUTPUT"; exit 1 }
     if ($dom -match '":false') { exit 1 }

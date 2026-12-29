@@ -16,8 +16,7 @@ public class EditModel(IPostService posts, ICategoryService categories, IImageSe
     [BindProperty] public PostEditDto Input { get; set; } = new();
     [BindProperty] public IFormFile? CoverImage { get; set; }
     [BindProperty] public bool RemoveCover { get; set; }
-    public PostStatus? Status { get; private set; }
-    public string? Slug { get; private set; }
+    public PostAdminRowDto? Row { get; private set; }
     public IEnumerable<SelectListItem> CategoryOptions { get; private set; } = [];
 
     public async Task<IActionResult> OnGetAsync(int? id)
@@ -33,10 +32,14 @@ public class EditModel(IPostService posts, ICategoryService categories, IImageSe
     }
 
     /// <summary>Saves the post; Publish and Unpublish are the same form with <paramref name="publish"/> set, so edits are never lost.</summary>
-    public async Task<IActionResult> OnPostSaveAsync(bool? publish)
+    public async Task<IActionResult> OnPostSaveAsync(bool? publish, bool publishNow)
     {
         try
         {
+            if (publishNow) publish = true;
+            if (publishNow || publish == false) Input.PublishAt = null;
+            // An unreadable time binds as null, which would publish right away.
+            else if (ModelState["Input.PublishAt"]?.Errors.Count > 0) throw new ValidationException("Pick a valid publish time.");
             if (RemoveCover) Input.CoverImagePath = null;
             if (CoverImage is { Length: > 0 })
             {
@@ -44,13 +47,22 @@ public class EditModel(IPostService posts, ICategoryService categories, IImageSe
                 Input.CoverImagePath = await images.SaveAsync(stream, CoverImage.Length);
             }
             var id = await posts.SaveAsync(Input, Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
-            if (publish is { } value) await posts.SetPublishedAsync(id, value);
-            TempData["Message"] = publish switch { true => "Published.", false => "Moved back to drafts.", null => "Saved." };
+            if (publish is { } value) await posts.SetPublishedAsync(id, value, Input.PublishAt);
+            var row = (await posts.ListAllAsync()).First(p => p.Id == id);
+            TempData["Message"] = publish switch
+            {
+                true => row.IsScheduled ? $"Scheduled for {row.PublishedAt:d MMM yyyy, HH:mm} UTC." : "Published.",
+                false => "Moved back to drafts.",
+                null when Input.PublishAt is null || row.IsScheduled => "Saved.",
+                null when row.Status == PostStatus.Draft => "Saved as a draft, without the publish time. Press Publish to schedule it.",
+                null => "Saved. The post is already live, so its publish time did not change.",
+            };
             return RedirectToPage(new { id });
         }
         catch (ValidationException ex)
         {
             ModelState.AddModelError("", ex.Message);
+            ModelState.Remove("Input.CoverImagePath"); // the form would repeat the posted path and lose a new or removed cover
             await LoadAsync();
             return Page();
         }
@@ -68,10 +80,6 @@ public class EditModel(IPostService posts, ICategoryService categories, IImageSe
     {
         CategoryOptions = (await categories.ListAsync()).Select(c => new SelectListItem(c.Name, c.Id.ToString()));
         if (Input.Id != 0)
-        {
-            var row = (await posts.ListAllAsync()).FirstOrDefault(p => p.Id == Input.Id);
-            Status = row?.Status;
-            Slug = row?.Slug;
-        }
+            Row = (await posts.ListAllAsync()).FirstOrDefault(p => p.Id == Input.Id);
     }
 }

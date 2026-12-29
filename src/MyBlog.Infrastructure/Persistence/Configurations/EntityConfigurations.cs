@@ -19,6 +19,16 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
     }
 }
 
+public class TagConfiguration : IEntityTypeConfiguration<Tag>
+{
+    public void Configure(EntityTypeBuilder<Tag> b)
+    {
+        b.Property(x => x.Name).HasMaxLength(50);
+        b.Property(x => x.Slug).HasMaxLength(220);
+        b.HasIndex(x => x.Slug).IsUnique();
+    }
+}
+
 public class PostConfiguration : IEntityTypeConfiguration<Post>
 {
     public void Configure(EntityTypeBuilder<Post> b)

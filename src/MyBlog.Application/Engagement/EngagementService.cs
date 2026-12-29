@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MyBlog.Application.Common;
+using MyBlog.Application.Posts;
 using MyBlog.Domain.Entities;
 using MyBlog.Domain.Enums;
 
@@ -39,7 +40,7 @@ public class EngagementService(IAppDbContext db) : IEngagementService
 
     private async Task EnsurePublishedAsync(int postId)
     {
-        if (!await db.Posts.AnyAsync(p => p.Id == postId && p.Status == PostStatus.Published))
+        if (!await db.Posts.Where(PostQueries.IsPublic()).AnyAsync(p => p.Id == postId))
             throw new ValidationException("Post not found.");
     }
 }
