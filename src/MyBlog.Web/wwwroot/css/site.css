@@ -322,6 +322,32 @@ a {
   }
 }
 
+/* Categories page: a post row with the category in front of its latest post, and the cover after it. */
+.category-row {
+  gap: 1rem;
+}
+.category-row h2 {
+  font-size: 1.6rem;
+}
+.category-row h3 {
+  font-size: 1.3rem;
+  margin: 0.2rem 0 0.3rem;
+}
+.category-row img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+}
+@media (min-width: 768px) {
+  .category-row {
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 2rem;
+    padding: 2rem 0;
+    align-items: start;
+  }
+}
+
 .post-title-link {
   color: var(--navy);
   text-decoration: none;
