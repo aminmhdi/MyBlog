@@ -142,10 +142,14 @@ a {
   color: var(--ink);
 }
 
-.site-header #manage {
+/* Account menu: the signed-in name, in the site header and the admin sidebar */
+.account-menu .text-truncate {
   max-width: 14rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.account-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 /* Home intro: the author, in their own blue. */
@@ -603,18 +607,18 @@ a {
 html:not([data-bs-theme="dark"]) .when-dark {
   display: none;
 }
-.site-header #theme-toggle {
+.site-header #theme-toggle.nav-link {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 @media (min-width: 992px) {
   /* icon only; the words stay for screen readers */
-  .site-header #theme-toggle {
+  .site-header #theme-toggle.nav-link {
     padding: 0.5rem;
     margin-right: 0.5rem;
   }
-  .site-header #theme-toggle span {
+  .site-header #theme-toggle.nav-link span {
     position: absolute;
     width: 1px;
     height: 1px;

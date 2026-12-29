@@ -4,25 +4,34 @@
 @inject SignInManager<User> SignInManager
 @inject UserManager<User> UserManager
 
-<ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {
-    <li class="nav-item">
-        <a id="manage" class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Account settings">@((await UserManager.GetUserAsync(User))?.DisplayName)</a>
-    </li>
-    <li class="nav-item">
-        <form id="logoutForm" class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/Index", new { area = "" })">
-            <button id="logout" type="submit" class="nav-link btn btn-link border-0">Sign out</button>
-        </form>
-    </li>
+    <ul class="navbar-nav account-menu">
+        <li class="nav-item dropdown">
+            <button type="button" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="text-truncate">@((await UserManager.GetUserAsync(User))?.DisplayName ?? "Account")</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-3.6 3.2-6 7.5-6s7.5 2.4 7.5 6" /></svg>Profile
+                    </a>
+                </li>
+                <li><partial name="_ThemeToggle" model='"dropdown-item"' /></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/Index", new { area = "" })">
+                        <button type="submit" class="dropdown-item">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" /></svg>Sign out
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    </ul>
 }
 else
 {
-    <li class="nav-item">
-        <a class="nav-link" id="register" asp-area="Identity" asp-page="/Account/Register">Create account</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" id="login" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
-    </li>
+    <partial name="_ThemeToggle" model='"nav-link btn btn-link border-0"' />
+    <a class="btn btn-primary btn-sm px-3 mt-2 mt-lg-0" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
 }
-</ul>
