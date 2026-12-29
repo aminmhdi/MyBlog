@@ -12,7 +12,8 @@
         ["@type"] = "BlogPosting",
         ["headline"] = p.Title,
         ["datePublished"] = p.PublishedAt.ToString("s") + "Z",
-        ["dateModified"] = p.UpdatedAt.ToString("s") + "Z",
+        // A scheduled post was last saved before it went live.
+        ["dateModified"] = (p.UpdatedAt > p.PublishedAt ? p.UpdatedAt : p.PublishedAt).ToString("s") + "Z",
         ["author"] = new Dictionary<string, object?> { ["@type"] = "Person", ["name"] = p.AuthorName, ["url"] = Url.PageLink("/Index") },
     };
     if (p.CoverImagePath is not null)
