@@ -41,12 +41,23 @@
 
     (string Group, string Skills)[] skills =
     [
-        ("Languages", "C#, JavaScript, T-SQL, Java"),
-        (".NET", ".NET Core, EF Core, Dapper, Blazor, REST APIs"),
-        ("Front end", "React, Bootstrap"),
-        ("Databases", "PostgreSQL, MongoDB"),
-        ("Delivery", "Docker, Azure, Jenkins, Git"),
-        ("Ways of working", "Scrum, SOLID principles, design patterns, unit and integration tests"),
+        ("Languages", "C#, JavaScript, T-SQL, Java, Python"),
+        (".NET", ".NET, EF, Dapper, Blazor, REST APIs"),
+        ("Java", "Spring, Spring Boot, Servlets, JSP, Maven, JUnit, TestNG, Selenium"),
+        ("AI", "Multi-agent systems, agent orchestration, routing, state management, RAG"),
+        ("Front end", "React, Bootstrap, Next.js, HTML, CSS"),
+        ("Databases", "PostgreSQL, MongoDB, SQL Server, MySQL, Redis, Oracle"),
+        ("Delivery", "Docker, Jenkins, Git, GitHub Actions, Azure DevOps, AWS CodePipeline"),
+        ("Architecture", "Domain-driven design, microservices, SOLID principles, design patterns"),
+        ("Ways of working", "Scrum, agile project management, project leadership, unit and integration tests"),
+    ];
+
+    (string Name, string Issuer, string Date, string Url)[] certificates =
+    [
+        ("Agentic AI Nanodegree", "Udacity", "March 2026", "https://www.udacity.com/certificate/e/79278bf8-f200-11f0-90be-17b57ce41e5f"),
+        ("Full Stack Java Developer", "Simplilearn", "September 2024", "https://success.simplilearn.com/46386c6e-0d15-4060-800d-0d65db113437"),
+        ("Software Architecture: Domain-Driven Design", "LinkedIn Learning", "May 2023", "https://www.linkedin.com/learning/certificates/f5cb05dc09eacdeaa498028eda0d793e8ef9b3ac48591c28f464446e1166a420"),
+        ("Becoming an Agile Leader: Mastering the Mindset, Skills, and Strategies to Succeed", "LinkedIn Learning", "May 2022", "https://www.linkedin.com/learning/certificates/4a5144713b4115e93e9cb232692c600cc80c2a01ad6b15bbbe87550dba4acd43"),
     ];
 }
 @section Head {
@@ -73,7 +84,7 @@
         <h2>Three results from Vodafone</h2>
         <article class="result" style="--w0: 100%; --w1: 20%; --n0: 20; --n1: 4">
             <div>
-                <h3>Creating a test customer</h3>
+                <h3>Activating customers</h3>
                 <p>I built a tool that does the manual work automatically.</p>
             </div>
             <dl>
@@ -149,6 +160,16 @@
                             <div>
                                 <dt>@group</dt>
                                 <dd>@names</dd>
+                            </div>
+                        }
+                    </dl>
+                    <h2>Certificates</h2>
+                    <dl>
+                        @foreach (var (name, issuer, date, url) in certificates)
+                        {
+                            <div>
+                                <dt><a href="@url">@name</a></dt>
+                                <dd>@issuer, @date</dd>
                             </div>
                         }
                     </dl>

@@ -101,7 +101,7 @@ body {
 .sea-pause {
   display: none;
   position: absolute;
-  right: 1rem;
+  right: 6rem;
   bottom: 0.75rem;
   color: #fff;
   font-size: 0.85rem;
@@ -145,7 +145,8 @@ body {
 }
 .result del {
   text-decoration: none;
-  background: linear-gradient(var(--sand-on-sea), var(--sand-on-sea)) 0 58% / 100% 3px no-repeat;
+  background: linear-gradient(var(--sand-on-sea), var(--sand-on-sea)) 0 58% /
+    100% 3px no-repeat;
 }
 .result ins {
   text-decoration: none;
@@ -309,7 +310,9 @@ li.stretch::before {
   font-size: 1rem;
 }
 .background .social-links a::after {
-  content: attr(title); /* the names, which the footer's copy of this list leaves out */
+  content: attr(
+    title
+  ); /* the names, which the footer's copy of this list leaves out */
 }
 
 @media (max-width: 767.98px) {
@@ -324,8 +327,9 @@ li.stretch::before {
     width: 100%;
   }
   .sea img {
-    width: 128px;
-    height: 128px;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
   }
   .sea p {
     font-size: 1.05rem;
