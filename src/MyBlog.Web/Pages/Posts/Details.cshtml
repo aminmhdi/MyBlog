@@ -49,7 +49,7 @@
         </div>
     </header>
 
-    @if (p.CoverImagePath is not null)
+    @if (p.CoverImagePath is not null && p.ShowCover)
     {
         <img src="@p.CoverImagePath" class="post-cover" alt="" />
     }

@@ -43,7 +43,7 @@ public class PostService(IAppDbContext db) : IPostService
     public async Task<PostDetailDto?> GetPublishedBySlugAsync(string slug, Guid? currentUserId)
     {
         var post = await db.Posts.Where(PostQueries.IsPublic()).Where(p => p.Slug == slug)
-            .Select(p => new { p.Id, p.Title, p.Slug, p.Summary, p.Content, p.CoverImagePath, CategoryName = p.Category.Name,
+            .Select(p => new { p.Id, p.Title, p.Slug, p.Summary, p.Content, p.CoverImagePath, p.ShowCover, CategoryName = p.Category.Name,
                 CategorySlug = p.Category.Slug, AuthorName = p.Author.DisplayName, p.PublishedAt, p.UpdatedAt,
                 Tags = p.Tags.OrderBy(t => t.Name).Select(t => new TagDto(t.Name, t.Slug)).ToList() })
             .FirstOrDefaultAsync();
@@ -65,8 +65,8 @@ public class PostService(IAppDbContext db) : IPostService
             myRating = await ratings.Where(r => r.UserId == uid).Select(r => (int?)r.Stars).FirstOrDefaultAsync();
         }
 
-        return new PostDetailDto(post.Id, post.Title, post.Slug, post.Summary, post.Content, post.CoverImagePath, post.CategoryName,
-            post.CategorySlug, post.AuthorName, post.PublishedAt!.Value, post.UpdatedAt, average, ratingCount, reactionCounts,
+        return new PostDetailDto(post.Id, post.Title, post.Slug, post.Summary, post.Content, post.CoverImagePath, post.ShowCover,
+            post.CategoryName, post.CategorySlug, post.AuthorName, post.PublishedAt!.Value, post.UpdatedAt, average, ratingCount, reactionCounts,
             myReaction, myRating, post.Tags);
     }
 
@@ -86,7 +86,7 @@ public class PostService(IAppDbContext db) : IPostService
         var now = DateTime.UtcNow;
         return db.Posts.Where(p => p.Id == id)
             .Select(p => new PostEditDto { Id = p.Id, Title = p.Title, Summary = p.Summary, Content = p.Content,
-                CategoryId = p.CategoryId, CoverImagePath = p.CoverImagePath,
+                CategoryId = p.CategoryId, CoverImagePath = p.CoverImagePath, ShowCover = p.ShowCover,
                 Tags = string.Join(", ", p.Tags.OrderBy(t => t.Name).Select(t => t.Name).ToList()),
                 PublishAt = p.Status == PostStatus.Published && p.PublishedAt > now ? p.PublishedAt : null })
             .FirstOrDefaultAsync();
@@ -122,6 +122,7 @@ public class PostService(IAppDbContext db) : IPostService
         post.Content = HtmlContent.Sanitize(dto.Content);
         post.CategoryId = dto.CategoryId;
         post.CoverImagePath = dto.CoverImagePath;
+        post.ShowCover = dto.ShowCover;
         post.Tags = await GetOrAddTagsAsync(tagNames);
         post.UpdatedAt = now;
         await db.SaveChangesAsync();

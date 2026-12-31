@@ -5,7 +5,7 @@ namespace MyBlog.Application.Posts;
 public record PostSummaryDto(int Id, string Title, string Slug, string Summary, string? CoverImagePath,
     string CategoryName, string CategorySlug, DateTime PublishedAt, DateTime UpdatedAt);
 
-public record PostDetailDto(int Id, string Title, string Slug, string Summary, string Html, string? CoverImagePath,
+public record PostDetailDto(int Id, string Title, string Slug, string Summary, string Html, string? CoverImagePath, bool ShowCover,
     string CategoryName, string CategorySlug, string AuthorName, DateTime PublishedAt, DateTime UpdatedAt,
     double? AverageRating, int RatingCount, IReadOnlyDictionary<ReactionType, int> ReactionCounts,
     ReactionType? MyReaction, int? MyRating, IReadOnlyList<TagDto> Tags);
@@ -25,6 +25,7 @@ public class PostEditDto
     /// <summary>Tag names separated by commas.</summary>
     public string? Tags { get; set; }
     public string? CoverImagePath { get; set; }
+    public bool ShowCover { get; set; } = true;
     /// <summary>When a scheduled post goes live (UTC); null for drafts and live posts.</summary>
     public DateTime? PublishAt { get; set; }
 }
