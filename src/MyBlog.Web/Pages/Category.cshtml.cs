@@ -17,7 +17,7 @@ public class CategoryModel(ICategoryService categories, IPostService posts) : Pa
         var category = await categories.GetBySlugAsync(slug);
         if (category is null) return NotFound();
         Category = category;
-        Posts = await posts.GetPublishedAsync(PageNumber, IndexModel.PageSize, slug, null);
+        Posts = await posts.GetPublishedAsync(PageNumber, BlogModel.PageSize, slug, null);
         return Page();
     }
 }

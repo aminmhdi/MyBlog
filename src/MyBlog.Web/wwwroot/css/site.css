@@ -27,7 +27,7 @@
   --navy: #16203a; /* text */
   --slate: #52687c; /* secondary text (4.9:1 on mist) */
   --mist: #eef2f6; /* page background */
-  --sand: #e7dccb; /* the one warm accent: rules under the intro and headings */
+  --sand: #e7dccb; /* the one warm accent: rules under headings */
   --line: #d9e1e9;
   --surface: #fff; /* header, footer, cards, admin panels */
   --fill: var(--ink); /* solid buttons, with white text */
@@ -264,51 +264,6 @@ a {
   align-items: center;
   gap: 0.6rem;
   font-size: 0.75rem;
-}
-
-/* Home intro: the author, in their own blue. */
-.intro {
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
-  padding: 1.5rem 0 2.25rem;
-  margin-bottom: 2.5rem;
-  border-bottom: 3px solid var(--sand);
-}
-.intro img {
-  width: 128px;
-  height: 128px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow:
-    0 0 0 5px var(--surface),
-    0 0 0 6px var(--line);
-  flex: none;
-}
-.intro h1 {
-  font-size: clamp(1.5rem, 2vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.05;
-  margin: 0 0 0.1rem;
-}
-.intro p {
-  font-family: var(--serif);
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--slate);
-  max-width: 90ch;
-  margin: 0;
-}
-@media (max-width: 575.98px) {
-  .intro {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-  .intro img {
-    width: 96px;
-    height: 96px;
-  }
 }
 
 /* Post list: a calm index, not a card grid. */
@@ -733,7 +688,7 @@ a {
   width: auto;
 }
 
-/* Social profiles: named under the home intro, icons only in the footer. */
+/* Social profiles: icons only, in the footer. */
 .social-links {
   display: flex;
   flex-wrap: wrap;
@@ -753,9 +708,6 @@ a {
 }
 .social-links a:hover {
   color: var(--ink);
-}
-.intro .social-links {
-  margin-top: 0.1rem;
 }
 
 /* Line icons and the light/dark button */

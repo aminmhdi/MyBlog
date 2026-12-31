@@ -12,7 +12,7 @@ public static class RssFeed
         return new XDocument(new XElement("rss", new XAttribute("version", "2.0"), new XAttribute(XNamespace.Xmlns + "atom", atom),
             new XElement("channel",
                 new XElement("title", "Amin Mohammadi"),
-                new XElement("link", siteUrl + "/"),
+                new XElement("link", siteUrl + "/blog"),
                 new XElement("description", "New posts by Amin Mohammadi"),
                 new XElement("language", "en"),
                 new XElement(atom + "link", new XAttribute("href", siteUrl + "/feed.xml"), new XAttribute("rel", "self"),

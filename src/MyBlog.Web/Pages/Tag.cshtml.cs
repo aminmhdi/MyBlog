@@ -16,7 +16,7 @@ public class TagModel(IPostService posts) : PageModel
         var tag = await posts.GetPublishedTagAsync(slug);
         if (tag is null) return NotFound();
         Tag = tag;
-        Posts = await posts.GetPublishedAsync(PageNumber, IndexModel.PageSize, null, null, slug);
+        Posts = await posts.GetPublishedAsync(PageNumber, BlogModel.PageSize, null, null, slug);
         return Page();
     }
 }

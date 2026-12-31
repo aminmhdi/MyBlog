@@ -1,6 +1,6 @@
 @{
     var isAccountPage = ViewContext.RouteData.Values["area"] is not null;
-    var title = ViewData["Title"] is string pageTitle ? $"{pageTitle} - Amin Mohammadi" : "Amin Mohammadi - Software development blog";
+    var title = ViewData["Title"] is string pageTitle ? $"{pageTitle} - Amin Mohammadi" : "Amin Mohammadi - Full-stack .NET developer";
     var description = ViewData["Description"] as string;
     var canonical = ViewData["Canonical"] ?? Url.PageLink();
     var image = ViewData["Image"];
@@ -68,15 +68,15 @@
                         <div class="offcanvas-body">
                             <ul class="navbar-nav me-auto">
                                 <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Home</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Blog">Blog</a></li>
                                 <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Categories">Categories</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/About">About</a></li>
                                 @if (User.IsInRole("Admin"))
                                 {
                                     <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-page="/Index">Admin</a></li>
                                 }
                             </ul>
                             <form class="site-search me-lg-3 mb-2 mb-lg-0" role="search" method="get" asp-area=""
-                                  asp-page="/Index">
+                                  asp-page="/Blog">
                                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20" />
                                 </svg>

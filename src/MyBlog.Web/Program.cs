@@ -97,6 +97,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
+app.MapGet("/about", () => Results.Redirect("/", permanent: true)); // the home page's old address
 app.MapGet("/feed.xml", async (HttpRequest request, IPostService posts) =>
     Results.Text(RssFeed.Build($"{request.Scheme}://{request.Host}", await posts.GetFeedAsync()), "application/rss+xml", Encoding.UTF8));
 

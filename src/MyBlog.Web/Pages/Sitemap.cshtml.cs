@@ -15,8 +15,8 @@ public class SitemapModel(IPostService posts, ICategoryService categories) : Pag
         var published = await posts.GetPublishedAsync(1, int.MaxValue, null, null);
         var urlset = new XElement(Ns + "urlset",
             Entry("/Index"),
+            Entry("/Blog"),
             Entry("/Categories"),
-            Entry("/About"),
             (await categories.ListWithLatestPostAsync()).Select(c => Entry("/Category", c.Category.Slug)),
             published.Items.Select(p => Entry("/Posts/Details", p.Slug, p.UpdatedAt > p.PublishedAt ? p.UpdatedAt : p.PublishedAt)));
         return Content(urlset.ToString(), "application/xml");
