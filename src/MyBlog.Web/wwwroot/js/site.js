@@ -62,7 +62,10 @@
             select((active + step + stops) % stops);
         } else if (step && input.value.trim().length >= 2) suggest();
         else if (e.key === 'Enter' && active) links()[active - 1].click();
-        else if (e.key === 'Escape' && open) close();
+        else if (e.key === 'Escape' && open) {
+            e.stopPropagation(); // the first Escape closes the list, not the phone menu around it
+            close();
+        }
         else return;
         e.preventDefault();
     });

@@ -177,8 +177,11 @@ a {
   background: var(--bs-primary-bg-subtle);
 }
 @media (min-width: 992px) {
-  .site-header .navbar-collapse {
+  .site-header .offcanvas {
     min-width: 0; /* lets the box shrink beside a long account name */
+  }
+  .site-header .offcanvas-body {
+    align-items: center;
   }
   .site-search {
     width: 17rem;
@@ -188,8 +191,13 @@ a {
   }
 }
 @media (max-width: 991.98px) {
-  /* Phone menu: the search box comes last. Bootstrap's open menu is a plain block, which can't reorder its items. */
-  .site-header .navbar-collapse:is(.show, .collapsing) {
+  /* Phone menu: slides in from the right, with the search box last. */
+  .site-header .offcanvas {
+    --bs-offcanvas-width: 17rem;
+    --bs-offcanvas-bg: var(--surface);
+    outline: 0; /* opening focuses the panel itself; its links keep their focus ring */
+  }
+  .site-header .offcanvas-body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -741,7 +749,10 @@ html:not([data-bs-theme="dark"]) .when-dark {
 
 /* Dark: the parts that variables alone don't reach. */
 [data-bs-theme="dark"] :is(.navbar-brand, .admin-logo) img {
-  content: image-set(url("../img/logo-dark.png") 1x, url("../img/logo-dark-2x.png") 2x);
+  content: image-set(
+    url("../img/logo-dark.png") 1x,
+    url("../img/logo-dark-2x.png") 2x
+  );
 }
 [data-bs-theme="dark"] .btn {
   --bs-btn-focus-shadow-rgb: 169, 184, 255;
@@ -774,4 +785,8 @@ html:not([data-bs-theme="dark"]) .when-dark {
 }
 .grid-column-full {
   grid-column: 1 / -1;
+}
+
+#cookie-settings {
+  text-underline-offset: 0.18em;
 }
