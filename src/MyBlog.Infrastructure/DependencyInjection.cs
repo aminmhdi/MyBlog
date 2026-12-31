@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MyBlog.Application.Common;
-using MyBlog.Application.Images;
+using MyBlog.Application.Media;
 using MyBlog.Application.Stats;
 using MyBlog.Infrastructure.Email;
 using MyBlog.Infrastructure.Files;

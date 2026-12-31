@@ -1,0 +1,10 @@
+@model MediaFileDto
+@* The file name is always next to it, so the preview itself is hidden from screen readers. #t shows a frame on iPhones too. *@
+@if (Model.IsVideo)
+{
+    <video class="file-thumb" src="@(Model.Url)#t=0.1" preload="metadata" muted tabindex="-1" aria-hidden="true"></video>
+}
+else
+{
+    <img class="file-thumb" src="@Model.Url" alt="" loading="lazy" />
+}

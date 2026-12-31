@@ -82,6 +82,7 @@ Edit `/opt/myblog/.env`, then apply it with `docker compose -f docker-compose.ym
 ## Cloudflare
 
 - The `A` record for `@` points to the server. `www` has no record, and Caddy isn't set up to serve it.
+- The free plan rejects requests over 100 MB, so the app accepts videos up to 90 MB (`MediaService.MaxVideoBytes`).
 - Keep the SSL/TLS mode on **Full (strict)**. **Flexible** causes an endless redirect, because Caddy redirects HTTP to HTTPS.
 - **Known issue:** while the proxy (orange cloud) is on, the app sees Cloudflare's addresses instead of visitors', so unique-visitor statistics are unreliable. Either switch the record to **DNS only**, which makes the server's IP public, or configure Caddy's `trusted_proxies` for Cloudflare.
 
@@ -123,6 +124,8 @@ The API key can send email as this domain. If it leaks, delete it in Resend, cre
 ```bash
 (crontab -l 2>/dev/null; echo '0 3 * * * cd /opt/myblog && ./scripts/backup.sh') | crontab -
 ```
+
+Every backup holds a full copy of the uploads, so a 90 MB video takes about 1.3 GB in 14 days. The **Files** page in the admin area shows the total size and which files no post uses.
 
 Copy `backups/` off the server as well: the database and its backups are on the same disk. Restore steps are in the [README](../README.md#backups).
 

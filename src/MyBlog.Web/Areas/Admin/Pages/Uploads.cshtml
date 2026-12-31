@@ -1,2 +1,70 @@
 @page
 @model MyBlog.Web.Areas.Admin.Pages.UploadsModel
+@{
+    ViewData["Title"] = "Files";
+}
+@functions {
+    static string Size(long bytes) => bytes < 1024 * 1024 ? $"{Math.Ceiling(bytes / 1024.0)} KB" : $"{bytes / (1024.0 * 1024):0.#} MB";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <form method="post" enctype="multipart/form-data">
+        <input type="file" id="file-upload" class="btn-check" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" aria-label="Upload files" aria-describedby="upload-help" />
+        <label for="file-upload" class="btn btn-primary" title="Upload files"><partial name="_Icon" model='"upload"' /></label>
+    </form>
+    <div id="upload-help" class="form-text m-0 me-auto">JPEG, PNG, WebP or GIF up to 5 MB, MP4 or WebM up to 90 MB</div>
+    <form method="get">
+        <label for="kind-filter" class="visually-hidden">Filter by type</label>
+        <select id="kind-filter" asp-for="Kind" name="kind" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All files</option>
+            <option value="image">Images</option>
+            <option value="video">Videos</option>
+        </select>
+    </form>
+</div>
+<div id="upload-status" class="small mb-2" role="status"></div>
+<div id="upload-errors" class="text-danger small mb-2 upload-errors" role="alert"></div>
+<section class="panel" id="file-list">
+    <header class="panel-head"><h2>Uploaded <span class="count">@Model.Files.Count @(Model.Files.Count == 1 ? "file" : "files"), @Size(Model.Files.Sum(f => f.Size))</span></h2></header>
+    @if (Model.Files.Count == 0)
+    {
+        <p class="empty">No files here yet. Upload the first one above.</p>
+    }
+    else
+    {
+        @* shortcut: one page with every file; add paging when there are hundreds. *@
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Name</th><th class="text-end">Size</th><th>Added (UTC)</th><th>Used in</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                @foreach (var f in Model.Files)
+                {
+                    <tr>
+                        <td><a class="file-name" href="@f.Url" target="_blank"><partial name="_FileThumb" model="f" />@f.Name</a></td>
+                        <td class="num">@Size(f.Size)</td>
+                        <td class="text-nowrap">@f.AddedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            @if (f.UsedIn.Count == 0) { <span class="text-body-secondary">Not used</span> }
+                            @foreach (var post in f.UsedIn) { <a class="d-block" asp-page="/Posts/Edit" asp-route-id="@post.PostId">@post.Title</a> }
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-end gap-1">
+                                <button type="button" class="btn btn-sm btn-quiet" data-copy="@f.Url" title="Copy link" aria-label="Copy link to @f.Name"><partial name="_Icon" model='"link"' /></button>
+                                @if (f.UsedIn.Count == 0)
+                                {
+                                    <form method="post" asp-page-handler="Delete" asp-route-name="@f.Name" asp-route-kind="@Model.Kind" data-confirm="Delete @f.Name? This can't be undone." onsubmit="return confirm(this.dataset.confirm)">
+                                        <button type="submit" class="btn btn-sm btn-quiet btn-quiet-danger" title="Delete" aria-label="Delete @f.Name"><partial name="_Icon" model='"delete"' /></button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/admin-files.js" asp-append-version="true"></script>
+}

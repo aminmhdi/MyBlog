@@ -1,6 +1,6 @@
 # MyBlog
 
-A personal blog: public pages, an admin area, email/Google sign-up, tags, scheduled posts, an RSS feed (`/feed.xml`), comments with replies, reactions, ratings, image uploads and built-in cookieless statistics.
+A personal blog: public pages, an admin area, email/Google sign-up, tags, scheduled posts, an RSS feed (`/feed.xml`), comments with replies, reactions, ratings, image and video uploads with a file manager, and built-in cookieless statistics.
 
 .NET 10 · Clean Architecture (Domain → Application → Infrastructure → Web) · Razor Pages + Bootstrap 5 · SQL Server · Docker.
 

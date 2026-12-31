@@ -9,5 +9,5 @@ try {
     Remove-Item $profile -Recurse -Force -ErrorAction SilentlyContinue # a kept profile serves old scripts from its cache
     $dom = & $edge --headless=new --disable-gpu "--user-data-dir=$profile" --no-first-run --virtual-time-budget=5000 --dump-dom "http://127.0.0.1:8765/tests/web/$page" 2>$null | Out-String
     if ($dom -match '(?s)<pre id="out">(.*?)</pre>') { [System.Net.WebUtility]::HtmlDecode($Matches[1]) } else { "NO OUTPUT"; exit 1 }
-    if ($dom -match '":false') { exit 1 }
+    if ($dom -match '":false' -or $dom -match '<pre id="out">pending') { exit 1 } # pending: a script failed before the checks
 } finally { Stop-Process -Id $server.Id -Force }

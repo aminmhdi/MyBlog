@@ -333,6 +333,52 @@ summary.panel-head {
   border-radius: 6px;
   margin-bottom: 0.5rem;
 }
+
+/* Files page and the editor's file picker */
+.file-name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.file-thumb {
+  flex: none;
+  width: 4.5rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--mist);
+}
+.upload-errors {
+  white-space: pre-line;
+}
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+.file-tile {
+  min-width: 0;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--navy);
+  font-size: 0.85rem;
+}
+.file-tile:is(:hover, :focus-visible) {
+  border-color: var(--ink);
+  background: var(--bs-primary-bg-subtle);
+}
+.file-tile .file-thumb {
+  width: 100%;
+}
+.file-tile span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .category-name {
   max-width: 24rem;
   min-width: 14rem;
