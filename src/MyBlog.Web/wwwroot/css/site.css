@@ -122,13 +122,12 @@ a {
   --bs-pagination-active-border-color: var(--fill);
 }
 
-/* Header: white, because the logo GIF has a white background. */
 .site-header {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .site-header .navbar-brand img {
-  height: 38px;
+  height: 30px; /* the PNG's own size, and no taller than the menu row */
   width: auto;
   display: block;
 }
@@ -741,10 +740,8 @@ html:not([data-bs-theme="dark"]) .when-dark {
 }
 
 /* Dark: the parts that variables alone don't reach. */
-/* The logo GIF is blue on near-white: inverted it is light blue on black, and "screen" makes the black disappear. */
 [data-bs-theme="dark"] :is(.navbar-brand, .admin-logo) img {
-  filter: invert(1) contrast(1.3) brightness(1.4);
-  mix-blend-mode: screen;
+  content: image-set(url("../img/logo-dark.png") 1x, url("../img/logo-dark-2x.png") 2x);
 }
 [data-bs-theme="dark"] .btn {
   --bs-btn-focus-shadow-rgb: 169, 184, 255;

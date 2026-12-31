@@ -19,7 +19,7 @@ html.admin[data-bs-theme="dark"] {
   background-color: var(--surface);
 }
 
-/* Frame: white menu on the left (the logo GIF has a white background), content on mist. */
+/* Frame: white menu on the left, content on mist. */
 .admin-side {
   --bs-offcanvas-width: 17rem;
 }
@@ -42,7 +42,7 @@ html.admin[data-bs-theme="dark"] {
   padding: 0 0.6rem;
 }
 .admin-logo img {
-  height: 36px;
+  height: 30px;
   width: auto;
   display: block;
 }
