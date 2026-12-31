@@ -16,7 +16,7 @@ public class RssFeedTests
     {
         var item = SingleItem(Post());
 
-        Assert.Equal("https://blog.test/", item.Parent!.Element("link")!.Value);
+        Assert.Equal("https://blog.test/blog", item.Parent!.Element("link")!.Value);
         Assert.Equal("Hello", item.Element("title")!.Value);
         Assert.Equal("https://blog.test/posts/hello", item.Element("link")!.Value);
         Assert.Equal("https://blog.test/posts/hello", item.Element("guid")!.Value);

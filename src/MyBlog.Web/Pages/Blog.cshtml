@@ -1,0 +1,12 @@
+@page "/blog"
+@model BlogModel
+@{
+    var searching = !string.IsNullOrWhiteSpace(Model.Search);
+    ViewData["Title"] = searching ? $"Search: {Model.Search}" : "Software development blog";
+    ViewData["Description"] = searching ? null : "Practical posts on .NET, React and building websites and information systems, by Amin Mohammadi.";
+    ViewData["NoIndex"] = searching;
+    ViewData["Canonical"] = Url.PageLink(values: new { p = Model.Posts.Page > 1 ? Model.Posts.Page : (int?)null });
+    ViewData["FeatureFirst"] = !searching;
+}
+<h1 class="h3 mb-4 text-break">@(searching ? $"Posts matching “{Model.Search}”" : "Blog")</h1>
+<partial name="_PostList" model="Model.Posts" />

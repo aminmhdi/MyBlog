@@ -1,4 +1,4 @@
-/* About page. The styles are the finished page; all motion is in the last block, for browsers and visitors that want it. */
+/* Home page. The styles are the finished page; all motion is in the last block, for browsers and visitors that want it. */
 
 @property --w {
   syntax: "<percentage>";
@@ -101,7 +101,7 @@ body {
 .sea-pause {
   display: none;
   position: absolute;
-  right: 6rem;
+  right: 1rem;
   bottom: 0.75rem;
   color: #fff;
   font-size: 0.85rem;
@@ -281,7 +281,8 @@ li.stretch::before {
 }
 
 /* Skills, education and links */
-.background {
+.background,
+.latest {
   border-top: 3px solid var(--sand);
   padding-top: 2.5rem;
 }
