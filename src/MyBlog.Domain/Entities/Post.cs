@@ -10,6 +10,8 @@ public class Post
     public string Summary { get; set; } = "";
     public string Content { get; set; } = "";
     public string? CoverImagePath { get; set; }
+    /// <summary>Whether the post's own page shows the cover; lists and link previews always do.</summary>
+    public bool ShowCover { get; set; } = true;
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
     public List<Tag> Tags { get; set; } = [];

@@ -19,6 +19,15 @@
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-3.6 3.2-6 7.5-6s7.5 2.4 7.5 6" /></svg>Profile
                     </a>
                 </li>
+                @* The admin area shows this menu too, next to its own links. *@
+                @if (User.IsInRole("Admin") && (string?)ViewContext.RouteData.Values["area"] != "Admin")
+                {
+                    <li>
+                        <a class="dropdown-item" asp-area="Admin" asp-page="/Index">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z" /></svg>Admin
+                        </a>
+                    </li>
+                }
                 <li><partial name="_ThemeToggle" model='"dropdown-item"' /></li>
                 <li><hr class="dropdown-divider" /></li>
                 <li>

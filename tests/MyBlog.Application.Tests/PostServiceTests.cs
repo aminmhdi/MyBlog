@@ -60,6 +60,24 @@ public class PostServiceTests
     }
 
     [Fact]
+    public async Task ShowCover_IsOnUnlessTurnedOff()
+    {
+        var (db, service, author, cat) = await SetupAsync();
+        using var _ = db;
+        var id = await service.SaveAsync(Draft(cat), author.Id);
+        await service.SetPublishedAsync(id, true);
+
+        Assert.True((await service.GetPublishedBySlugAsync("hello-world", null))!.ShowCover);
+
+        var edit = (await service.GetForEditAsync(id))!;
+        edit.ShowCover = false;
+        await service.SaveAsync(edit, author.Id);
+
+        Assert.False((await service.GetForEditAsync(id))!.ShowCover);
+        Assert.False((await service.GetPublishedBySlugAsync("hello-world", null))!.ShowCover);
+    }
+
+    [Fact]
     public async Task GetPublishedAsync_ExcludesDrafts()
     {
         var (db, service, author, cat) = await SetupAsync();
