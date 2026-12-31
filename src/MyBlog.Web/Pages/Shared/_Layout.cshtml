@@ -60,8 +60,9 @@
                             aria-controls="mainNav" aria-label="Open menu">
                         <span class="navbar-toggler-icon"></span>
                     </button>
-                    <div class="offcanvas offcanvas-end" tabindex="-1" id="mainNav" aria-label="Menu">
+                    <div class="offcanvas offcanvas-end" tabindex="-1" id="mainNav" aria-labelledby="mainNavTitle">
                         <div class="offcanvas-header">
+                            <h2 class="offcanvas-title" id="mainNavTitle">Menu</h2>
                             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
                         </div>
                         <div class="offcanvas-body">
@@ -74,7 +75,7 @@
                                     <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-page="/Index">Admin</a></li>
                                 }
                             </ul>
-                            <form class="site-search me-lg-3 my-2 my-lg-0" role="search" method="get" asp-area=""
+                            <form class="site-search me-lg-3 mb-2 mb-lg-0" role="search" method="get" asp-area=""
                                   asp-page="/Index">
                                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20" />

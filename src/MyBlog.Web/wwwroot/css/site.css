@@ -191,26 +191,73 @@ a {
   }
 }
 @media (max-width: 991.98px) {
-  /* Phone menu: slides in from the right, with the search box last. */
+  /* Phone menu: slides in from the right, with the search box first. */
   .site-header .offcanvas {
     --bs-offcanvas-width: 17rem;
     --bs-offcanvas-bg: var(--surface);
     outline: 0; /* opening focuses the panel itself; its links keep their focus ring */
   }
+  .site-header .offcanvas-header {
+    padding-block: 0.8rem; /* as tall as the page header beside it */
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header .offcanvas-title {
+    font-size: 1.25rem;
+  }
   .site-header .offcanvas-body {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
   }
   .site-search {
-    order: 1;
+    order: -1;
+  }
+  .site-header .offcanvas-body > .navbar-nav:first-child {
     width: 100%;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  /* The account dropdown is spelled out: the name as a heading, and its items as plain rows. */
+  .site-header .account-menu .dropdown-toggle,
+  .site-header .account-menu .dropdown-divider {
+    display: none;
+  }
+  .site-header .account-menu .dropdown-menu {
+    --bs-dropdown-bg: transparent;
+    --bs-dropdown-border-width: 0;
+    --bs-dropdown-padding-y: 0;
+    --bs-dropdown-header-padding-x: 0;
+    --bs-dropdown-header-color: var(--slate);
+    --bs-dropdown-item-padding-x: 0;
+    --bs-dropdown-item-padding-y: 0.5rem;
+    --bs-dropdown-link-hover-bg: transparent;
+    --bs-dropdown-link-hover-color: var(--ink);
+    --bs-dropdown-link-active-bg: transparent;
+    --bs-dropdown-link-active-color: var(--ink);
+    display: block;
+  }
+  .site-header .account-menu .dropdown-header {
+    display: block;
+  }
+  .site-header .account-menu .dropdown-item {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .site-header #theme-toggle.nav-link {
+    padding: 0.5rem 0;
   }
 }
 
 /* Account menu: the signed-in name, in the site header and the admin sidebar */
 .account-menu .text-truncate {
   max-width: 14rem;
+}
+.account-menu .dropdown-toggle {
+  display: flex;
+  align-items: center;
+}
+.account-menu .dropdown-header {
+  display: none; /* the button already shows the name, except in the phone menu */
 }
 .account-menu .dropdown-item {
   display: flex;
