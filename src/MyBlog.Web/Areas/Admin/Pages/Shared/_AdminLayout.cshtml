@@ -12,55 +12,74 @@
 }
 <!DOCTYPE html>
 <html lang="en" class="admin">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Admin</title>
-    <link rel="icon" href="~/favicon.ico" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+
     <script src="~/js/theme.js" asp-append-version="true"></script>
-    <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2"
+          crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     @await RenderSectionAsync("Head", required: false)
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
+
 <body class="admin-shell">
     <a class="visually-hidden-focusable" href="#main">Skip to content</a>
     <div class="offcanvas-lg offcanvas-start admin-side" tabindex="-1" id="adminMenu" aria-label="Admin menu">
         <div class="admin-menu">
             <div class="d-flex align-items-center justify-content-between">
-                <a class="admin-logo" asp-area="Admin" asp-page="/Index"><img src="~/img/logo.gif" alt="Admin dashboard" width="170" height="43" /></a>
-                <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#adminMenu" aria-label="Close menu"></button>
+                <a class="admin-logo" asp-area="Admin" asp-page="/Index"><img src="~/img/logo-light.png"
+                                                                                  srcset="~/img/logo-light-2x.png 2x" alt="Admin dashboard" width="92" height="30" /></a>
+                    <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas"
+                            data-bs-target="#adminMenu" aria-label="Close menu"></button>
+                </div>
+                <nav aria-label="Admin">
+                    @foreach (var item in menu)
+                    {
+                        <a class="admin-link" asp-area="Admin" asp-page="@item.Page"
+                           aria-current="@(current.StartsWith(item.Section) ? "page" : null)">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="@item.Icon" />
+                            </svg>@item.Label
+                        </a>
+                    }
+                </nav>
+                <div class="admin-account">
+                    <partial name="_LoginPartial" />
+                </div>
             </div>
-            <nav aria-label="Admin">
-                @foreach (var item in menu)
+        </div>
+        <div class="admin-content">
+            <header class="admin-top">
+                <button type="button" class="btn btn-quiet d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#adminMenu"
+                        aria-controls="adminMenu" aria-label="Open menu">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+                <h1>@ViewData["Title"]</h1>
+                <a class="btn btn-quiet" asp-area="" asp-page="/Index" title="View site" aria-label="View site">
+                    <partial name="_Icon" model='"home"' />
+                </a>
+                @if (current != "/Posts/Edit")
                 {
-                    <a class="admin-link" asp-area="Admin" asp-page="@item.Page" aria-current="@(current.StartsWith(item.Section) ? "page" : null)">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@item.Icon" /></svg>@item.Label
+                    <a class="btn btn-primary" asp-area="Admin" asp-page="/Posts/Edit" title="New post" aria-label="New post">
+                        <partial name="_Icon" model='"add"' />
                     </a>
                 }
-            </nav>
-            <div class="admin-account"><partial name="_LoginPartial" /></div>
+            </header>
+            <main id="main">
+                <partial name="_StatusAlerts" />
+                @RenderBody()
+            </main>
         </div>
-    </div>
-    <div class="admin-content">
-        <header class="admin-top">
-            <button type="button" class="btn btn-quiet d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#adminMenu" aria-controls="adminMenu" aria-label="Open menu">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-            </button>
-            <h1>@ViewData["Title"]</h1>
-            <a class="btn btn-quiet" asp-area="" asp-page="/Index" title="View site" aria-label="View site"><partial name="_Icon" model='"home"' /></a>
-            @if (current != "/Posts/Edit")
-            {
-                <a class="btn btn-primary" asp-area="Admin" asp-page="/Posts/Edit" title="New post" aria-label="New post"><partial name="_Icon" model='"add"' /></a>
-            }
-        </header>
-        <main id="main">
-            <partial name="_StatusAlerts" />
-            @RenderBody()
-        </main>
-    </div>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+
 </html>

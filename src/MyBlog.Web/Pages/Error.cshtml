@@ -10,7 +10,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Something went wrong - Amin Mohammadi</title>
-    <link rel="icon" href="~/favicon.ico" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
     <script src="~/js/theme.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -19,19 +19,21 @@
 <body>
     <header class="site-header">
         <div class="container py-3">
-            <a class="navbar-brand d-inline-block" href="~/"><img src="~/img/logo.gif" alt="Amin Mohammadi" width="170" height="43" /></a>
-        </div>
-    </header>
-    <main class="container">
-        <section class="surface account">
-            <h1>Something went wrong</h1>
-            <p class="account-lead">@Model.Message</p>
-            <a class="btn btn-primary" href="~/">Go to the home page</a>
-            <div class="account-links small">
-                <p>If you report this problem, include this reference: <code class="text-break">@Model.Reference</code></p>
+            <a class="navbar-brand d-inline-block" href="~/"><img src="~/img/logo-light.png"
+                                                                      srcset="~/img/logo-light-2x.png 2x" alt="Amin Mohammadi" width="92" height="30" /></a>
             </div>
-        </section>
-    </main>
-</body>
+        </header>
+        <main class="container">
+            <section class="surface account">
+                <h1>Something went wrong</h1>
+                <p class="account-lead">@Model.Message</p>
+                <a class="btn btn-primary" href="~/">Go to the home page</a>
+                <div class="account-links small">
+                    <p>If you report this problem, include this reference: <code class="text-break">@Model.Reference</code>
+                    </p>
+                </div>
+            </section>
+        </main>
+    </body>
 
 </html>
