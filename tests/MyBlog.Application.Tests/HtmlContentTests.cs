@@ -26,4 +26,11 @@ public class HtmlContentTests
         const string input = "<p class=\"ql-align-center\"><strong>b</strong></p>";
         Assert.Equal(input, HtmlContent.Sanitize(input));
     }
+
+    [Fact]
+    public void Sanitize_KeepsVideoPlayer_RemovesOnError()
+    {
+        const string input = "<video src=\"/uploads/a.mp4\" controls=\"\" preload=\"metadata\"></video>";
+        Assert.Equal(input, HtmlContent.Sanitize(input.Replace(" controls", " onerror=\"alert(1)\" controls")));
+    }
 }

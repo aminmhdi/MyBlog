@@ -4,14 +4,14 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MyBlog.Application.Categories;
 using MyBlog.Application.Common;
-using MyBlog.Application.Images;
+using MyBlog.Application.Media;
 using MyBlog.Application.Posts;
 using MyBlog.Domain.Enums;
 
 namespace MyBlog.Web.Areas.Admin.Pages.Posts;
 
 [RequestSizeLimit(64 * 1024 * 1024)] // cover image (5 MB) plus post HTML
-public class EditModel(IPostService posts, ICategoryService categories, IImageService images) : PageModel
+public class EditModel(IPostService posts, ICategoryService categories, IMediaService media) : PageModel
 {
     [BindProperty] public PostEditDto Input { get; set; } = new();
     [BindProperty] public IFormFile? CoverImage { get; set; }
@@ -44,7 +44,7 @@ public class EditModel(IPostService posts, ICategoryService categories, IImageSe
             if (CoverImage is { Length: > 0 })
             {
                 await using var stream = CoverImage.OpenReadStream();
-                Input.CoverImagePath = await images.SaveAsync(stream, CoverImage.Length);
+                Input.CoverImagePath = await media.SaveAsync(stream, CoverImage.Length, CoverImage.FileName);
             }
             var id = await posts.SaveAsync(Input, Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
             if (publish is { } value) await posts.SetPublishedAsync(id, value, Input.PublishAt);

@@ -104,7 +104,27 @@
           onsubmit="return confirm('Delete this post and all its comments?')"></form>
 }
 
+@* Outside the form: admin-editor.js opens it from the image and video buttons. *@
+<div class="modal fade" id="file-picker" tabindex="-1" aria-labelledby="picker-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header gap-2">
+                <h2 class="modal-title fs-5 me-auto" id="picker-title"></h2>
+                <input type="file" id="picker-upload" class="btn-check" aria-label="Upload and insert" aria-describedby="picker-help" />
+                <label for="picker-upload" class="btn btn-sm btn-primary" title="Upload and insert"><partial name="_Icon" model='"upload"' /></label>
+                <button type="button" class="btn-close m-0" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="picker-help" class="form-text mt-0 mb-2"></div>
+                <div id="picker-status" class="small mb-2" role="status"></div>
+                <div id="picker-files" class="file-grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script src="~/lib/quill/quill.js"></script>
+    <script src="~/js/admin-files.js" asp-append-version="true"></script>
     <script src="~/js/admin-editor.js" asp-append-version="true"></script>
 }

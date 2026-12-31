@@ -1,0 +1,10 @@
+@model IReadOnlyList<MediaFileDto>
+@* The files to choose from in the post editor; admin-editor.js loads it into the picker window. *@
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary mb-0">No files here yet. Upload the first one above.</p>
+}
+@foreach (var f in Model)
+{
+    <button type="button" class="file-tile" data-url="@f.Url" title="@f.Name"><partial name="_FileThumb" model="f" /><span>@f.Name</span></button>
+}

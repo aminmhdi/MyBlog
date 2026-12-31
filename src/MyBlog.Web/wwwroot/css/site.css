@@ -461,6 +461,20 @@ a {
   height: auto;
   border-radius: 6px;
 }
+/* The post editor (.ql-editor) shows videos the same way. */
+:is(.post-content, .ql-editor) video {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin-bottom: 1rem;
+  border-radius: 6px;
+}
+:is(.post-content, .ql-editor) video.ql-align-center {
+  margin-inline: auto;
+}
+:is(.post-content, .ql-editor) video.ql-align-right {
+  margin-left: auto;
+}
 .post-content pre,
 .post-content .ql-syntax {
   font-size: 0.9rem;

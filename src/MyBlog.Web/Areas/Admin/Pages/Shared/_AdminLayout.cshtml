@@ -5,6 +5,7 @@
     {
         ("/Index", "/Index", "Dashboard", "M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"),
         ("/Posts/Index", "/Posts", "Posts", "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"),
+        ("/Uploads", "/Uploads", "Files", "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15 9.5h.01"),
         ("/Categories/Index", "/Categories", "Categories", "M3 6h6l2 3h10v10H3z"),
         ("/Comments/Index", "/Comments", "Comments", "M4 5h16v11h-9l-4 4v-4H4z"),
         ("/Users/Index", "/Users", "Users", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.5 2.8-5.5 6.5-5.5s6.5 2 6.5 5.5M15.5 4.3a3.5 3.5 0 0 1 0 6.4M18 15c2.2.7 3.5 2.5 3.5 5"),
@@ -63,7 +64,7 @@
                     </svg>
                 </button>
                 <h1>@ViewData["Title"]</h1>
-                <a class="btn btn-quiet" asp-area="" asp-page="/Index" title="View site" aria-label="View site">
+                <a class="btn btn-quiet" asp-area="" asp-page="/Blog" title="View site" aria-label="View site">
                     <partial name="_Icon" model='"home"' />
                 </a>
                 @if (current != "/Posts/Edit")

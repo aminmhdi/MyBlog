@@ -2,13 +2,22 @@
 <!-- Browser check for wwwroot/js/admin-editor.js. Run tests/web/run-editor-test.ps1; every check must be true. -->
 <form id="post-form"><input name="__RequestVerificationToken" value="tok"><input type="hidden" id="Input_Content" name="Input.Content">
 <input type="datetime-local" id="publish-local" disabled><input type="hidden" id="Input_PublishAt" name="Input.PublishAt" value="2027-01-05T09:00:00Z">
-<div id="editor"><ul><li>apple</li><li>pear</li></ul><p>the quick brown fox</p></div><div id="editor-error"></div></form>
+<div id="editor"><ul><li>apple</li><li>pear</li></ul><p>the quick brown fox</p><video src="/uploads/old.mp4" controls="" preload="metadata" class="ql-align-center"></video><p>end</p></div><div id="editor-error"></div></form>
+<div class="modal" id="file-picker" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<h2 id="picker-title"></h2><input type="file" id="picker-upload"><div id="picker-help"></div><div id="picker-status"></div><div id="picker-files"></div></div></div></div>
 <pre id="out">pending</pre>
 <script>
   // Stub the upload endpoint so the test runs offline.
-  window.fetch = async (url, opts) => ({ ok: true, json: async () => ({ url: '/uploads/stub.png' }) });
+  const requested = [];
+  window.fetch = async (url, opts) => {
+    if (opts?.method === 'POST') return { ok: true, json: async () => ({ url: opts.body.get('file').type === 'video/mp4' ? '/uploads/new.mp4' : '/uploads/stub.png' }) };
+    requested.push(url);
+    return { ok: true, text: async () => '<button type="button" data-url="/uploads/picked.png"><span>picked.png</span></button><button type="button" data-url="/uploads/picked.webm"><span>picked.webm</span></button>' };
+  };
 </script>
 <script src="/src/MyBlog.Web/wwwroot/lib/quill/quill.js"></script>
+<script src="/src/MyBlog.Web/wwwroot/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/src/MyBlog.Web/wwwroot/js/admin-files.js"></script>
 <script src="/src/MyBlog.Web/wwwroot/js/admin-editor.js"></script>
 <script>
 (async () => {
@@ -27,6 +36,28 @@
   quill.setSelection(quill.getLength() - 1);
   quill.uploader.upload(quill.getSelection(true), [file]);
   await new Promise(r => setTimeout(r, 500));
+  // Simulate pasting a YouTube embed copied from another page.
+  quill.clipboard.dangerouslyPasteHTML(quill.getLength() - 1, '<iframe class="ql-video" src="https://www.youtube.com/embed/x"></iframe>');
+  // Simulate the toolbar buttons: choose an existing image and video, then upload a video from the picker.
+  const wait = () => new Promise(r => setTimeout(r, 300));
+  const pick = async (button, url) => {
+    quill.setSelection(quill.getLength() - 1);
+    document.querySelector(`.ql-toolbar .ql-${button}`).click();
+    await wait();
+    if (url) document.querySelector(`#picker-files [data-url="${url}"] span`).click();
+    await wait();
+  };
+  await pick('image', '/uploads/picked.png');
+  const closedAfterChoosing = !document.getElementById('file-picker').classList.contains('show');
+  await pick('video', '/uploads/picked.webm');
+  await pick('video');
+  const upload = document.getElementById('picker-upload');
+  const acceptsVideo = upload.accept === 'video/mp4,video/webm';
+  const chosen = new DataTransfer();
+  chosen.items.add(new File(['x'], 'new.mp4', { type: 'video/mp4' }));
+  upload.files = chosen.files;
+  upload.dispatchEvent(new Event('change'));
+  await wait();
   form.dispatchEvent(new Event('submit', { cancelable: true }));
   const html = document.getElementById('Input_Content').value;
   const checks = {
@@ -35,6 +66,13 @@
     bulletListIsUl: html.includes('<ul>') && !html.includes('data-list'),
     plainSpacesKept: html.includes('the quick brown fox'),
     pastedImageUploaded: html.includes('src="/uploads/stub.png"') && !html.includes('data:image'),
+    savedVideoSurvivesReopening: /<video [^>]*src="\/uploads\/old\.mp4"[^>]*>/.test(html) && html.includes('controls=""') && /<video [^>]*ql-align-center/.test(html),
+    youtubeStaysALink: html.includes('<a href="https://www.youtube.com/embed/x') && !html.includes('<video src="https://www.youtube.com'),
+    pickedImageInserted: html.includes('<img src="/uploads/picked.png">'),
+    pickedVideoInserted: html.includes('<video src="/uploads/picked.webm"'),
+    pickerAsksForTheRightKind: requested.join().includes('kind=image') && requested.at(-1).endsWith('kind=video') && acceptsVideo,
+    pickerClosesAfterChoosing: closedAfterChoosing,
+    videoUploadedFromPicker: html.includes('<video src="/uploads/new.mp4"'),
   };
   document.getElementById('out').textContent = JSON.stringify(checks) + '\n' + html;
 })();

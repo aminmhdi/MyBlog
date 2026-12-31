@@ -10,6 +10,9 @@ public static class HtmlContent
     {
         var s = new HtmlSanitizer();
         s.AllowedAttributes.Add("class"); // Quill formatting: ql-align-*, ql-syntax, ql-indent-*
+        s.AllowedTags.Add("video");
+        s.AllowedAttributes.Add("controls");
+        s.AllowedAttributes.Add("preload");
         return s;
     }
 
