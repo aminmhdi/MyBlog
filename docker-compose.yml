@@ -46,6 +46,29 @@ services:
     depends_on:
       - web
 
+  # Daily at 03:00 UTC into ./backups
+  backup:
+    image: mcr.microsoft.com/mssql/server:2022-latest   # already pulled for sqlserver, and has sqlcmd
+    restart: unless-stopped
+    init: true
+    user: root   # to read SQL Server's backup file
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+    entrypoint:
+      - bash
+      - -c
+      - |
+        while sleep $$(( 86400 - ($$(date +%s) - 3*3600) % 86400 )); do
+          bash /scripts/backup.sh || echo "BACKUP FAILED" >&2
+        done
+    volumes:
+      - sqldata:/var/opt/mssql:ro
+      - uploads:/uploads:ro
+      - ./scripts:/scripts:ro
+      - ./backups:/backups
+    depends_on:
+      - web
+
 volumes:
   sqldata:
   uploads:
