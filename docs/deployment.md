@@ -17,7 +17,7 @@ GitHub push to main -> Actions: tests -> SSH to the server -> git pull + docker 
 | Login | User `ubuntu`, SSH key only. The repository owner holds the private key; AWS can't issue it again |
 | App folder | `/opt/myblog`, a clone of this repository |
 | Settings and passwords | `/opt/myblog/.env`, on the server only |
-| Containers | `web`, `sqlserver` (Express), `caddy`, defined in [docker-compose.yml](../docker-compose.yml) |
+| Containers | `web`, `sqlserver` (Express), `caddy`, `backup`, defined in [docker-compose.yml](../docker-compose.yml) |
 | Data | Docker volumes `myblog_sqldata`, `myblog_uploads`, `myblog_dpkeys`, `myblog_caddy_data`, `myblog_caddy_config` |
 | Firewall | EC2 security group: ports 22, 80 and 443 |
 | DNS | Cloudflare |
@@ -57,7 +57,7 @@ cd /opt/myblog && git pull --ff-only && docker compose -f docker-compose.yml up 
 Run these on the server, in `/opt/myblog`:
 
 ```bash
-docker compose -f docker-compose.yml ps                       # all three should be "Up"
+docker compose -f docker-compose.yml ps                       # all four should be "Up"
 docker compose -f docker-compose.yml logs --tail 50 web       # app log
 docker compose -f docker-compose.yml logs --tail 50 caddy     # HTTPS and proxy log
 docker compose -f docker-compose.yml restart web
@@ -119,11 +119,14 @@ The API key can send email as this domain. If it leaks, delete it in Resend, cre
 
 ## Backups
 
-[scripts/backup.sh](../scripts/backup.sh) saves the database and uploads to `/opt/myblog/backups` and keeps 14 days. To run it daily at 03:00:
+The `backup` container runs [scripts/backup.sh](../scripts/backup.sh) daily at 03:00 UTC. It saves the database and uploads to `/opt/myblog/backups` and keeps 14 days. To back up now, and to check past runs (a failed one logs `BACKUP FAILED`):
 
 ```bash
-(crontab -l 2>/dev/null; echo '0 3 * * * cd /opt/myblog && ./scripts/backup.sh') | crontab -
+docker compose -f docker-compose.yml exec backup bash /scripts/backup.sh
+docker compose -f docker-compose.yml logs backup
 ```
+
+Backups used to run from cron. If the server still has that job, remove it: `crontab -l | grep -v backup.sh | crontab -`
 
 Every backup holds a full copy of the uploads, so a 90 MB video takes about 1.3 GB in 14 days. The **Files** page in the admin area shows the total size and which files no post uses.
 
@@ -166,7 +169,7 @@ Copy `backups/` off the server as well: the database and its backups are on the 
    docker compose -f docker-compose.yml up -d --build
    ```
 
-5. Restore the latest backup ([README](../README.md#backups)) and schedule backups again.
+5. Restore the latest backup ([README](../README.md#backups)).
 6. Update the three GitHub secrets.
 
 ## To confirm
@@ -174,7 +177,7 @@ Copy `backups/` off the server as well: the database and its backups are on the 
 These weren't verified when this document was written. Tick them off or fix them:
 
 - [ ] The server's IP is an Elastic IP. Otherwise it changes when the instance is stopped and started, which breaks DNS and deploys.
-- [ ] The daily backup job is scheduled, and backups are copied off the server.
+- [ ] The old cron backup job is removed, and backups are copied off the server.
 - [ ] A restore has been tested.
 - [ ] [Email](#email) is set up, and a sign-up email arrives. On 2026-12-28 the domain had no Resend DNS records yet.
 - [ ] The server has at least 4 GB RAM, and swap is on (`free -h`).

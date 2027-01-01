@@ -57,11 +57,11 @@ The Google button only appears once these are set.
 
 ## Backups
 
-```bash
-./scripts/backup.sh     # writes backups/MyBlog-<date>.bak and backups/uploads-<date>.tgz, keeps 14 days
-```
+In production, the `backup` container writes `backups/MyBlog-<date>.bak` and `backups/uploads-<date>.tgz` daily at 03:00 UTC and keeps 14 days. Copy `backups/` off the server too. To back up now:
 
-Schedule it with cron, e.g. `0 3 * * * cd /opt/myblog && ./scripts/backup.sh`. Copy `backups/` off the server too.
+```bash
+docker compose -f docker-compose.yml exec backup bash /scripts/backup.sh
+```
 
 **Restore:**
 

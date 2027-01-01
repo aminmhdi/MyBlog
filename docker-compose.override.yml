@@ -23,3 +23,6 @@ services:
 
   caddy:
     profiles: ["prod"]   # not started in development
+
+  backup:
+    profiles: ["prod"]
